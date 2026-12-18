@@ -8,8 +8,15 @@ dotnet build OpenTW.Release.slnx -c Release
 bash tools/smoke-release.sh osx-arm64 /tmp/opentw-package
 ```
 
-For unsigned macOS packages and Linux DEB/RPM installers, see
+For unsigned macOS, Linux and Windows packages, see
 [Native installers](installers.md).
+
+To publish the macOS and Linux packages through GitHub Actions, push an annotated
+tag matching `VERSION`, then update `.github/release-tag` and the release notes
+in `.github/native-release-notes.md` on `main`. The release workflow builds from
+the existing tag and publishes a new release with SHA-256 checksums. It does not
+rewrite tags or overwrite existing releases. The Windows workflow builds and
+tests the MSI packages and attaches them to its run as artifacts.
 
 See [Operations](operations.md) for configuration and state recovery. This
 source set includes the runtime ANSI artwork, palettes and game help.
