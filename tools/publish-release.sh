@@ -70,12 +70,13 @@ printf '%s\n' "$runtime_id" >"$package_dir/RUNTIME"
     sort -z |
     xargs -0 shasum -a 256 >SHA256SUMS
 )
-tar -C "$artifact_root" -czf "$archive_path" "$package_name"
-(
-  cd "$artifact_root"
-  zip -q -r "$zip_path" "$package_name"
-)
-
 echo "Built local package: $package_dir"
-echo "Built local archive: $archive_path"
-echo "Built local ZIP: $zip_path"
+if [[ "${OPENTW_LAYOUT_ONLY:-0}" != 1 ]]; then
+  tar -C "$artifact_root" -czf "$archive_path" "$package_name"
+  (
+    cd "$artifact_root"
+    zip -q -r "$zip_path" "$package_name"
+  )
+  echo "Built local archive: $archive_path"
+  echo "Built local ZIP: $zip_path"
+fi

@@ -1,0 +1,23 @@
+[Unit]
+Description=OpenTW Game Server and Web Administration
+After=network.target
+
+[Service]
+Type=simple
+User=opentw
+Group=opentw
+WorkingDirectory=/var/lib/opentw
+ExecStart=/opt/opentw/start-server.sh /etc/opentw/opentw.env /var/lib/opentw
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=600s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=opentw
+StateDirectoryMode=0700
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

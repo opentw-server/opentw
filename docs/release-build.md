@@ -8,6 +8,9 @@ dotnet build OpenTW.Release.slnx -c Release
 bash tools/smoke-release.sh osx-arm64 /tmp/opentw-package
 ```
 
+For unsigned macOS packages and Linux DEB/RPM installers, see
+[Native installers](installers.md).
+
 See [Operations](operations.md) for configuration and state recovery. This
 source set includes the runtime ANSI artwork, palettes and game help.
 There are no bundled imported game presets. Administrators can still import

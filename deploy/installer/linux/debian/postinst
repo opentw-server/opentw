@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+if [ "$1" = configure ]; then
+    /opt/opentw/setup-linux.sh
+    deb-systemd-helper enable opentw.service >/dev/null
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        if [ -n "${2:-}" ]; then
+            deb-systemd-invoke try-restart opentw.service
+        else
+            deb-systemd-invoke start opentw.service
+        fi
+    fi
+fi

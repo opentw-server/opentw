@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+[ "$3" = / ] || { echo "Install OpenTW on the startup volume." >&2; exit 1; }
+if [ "$(sysctl -in hw.optional.arm64 2>/dev/null || true)" = 1 ]; then
+    machine=arm64
+else
+    machine=x64
+fi
+[ "$machine" = "$(cat "$(dirname "$0")/architecture")" ] || {
+    echo "Use the OpenTW installer for $machine." >&2
+    exit 1
+}
+[ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || {
+    echo "OpenTW requires macOS 14 or newer." >&2
+    exit 1
+}

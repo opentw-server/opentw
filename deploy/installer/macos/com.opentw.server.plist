@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.opentw.server</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Library/OpenTW/runtime/start-server.sh</string>
+        <string>/Library/OpenTW/config/opentw.env</string>
+        <string>/Library/OpenTW/data</string>
+    </array>
+    <key>UserName</key>
+    <string>_opentw</string>
+    <key>GroupName</key>
+    <string>_opentw</string>
+    <key>WorkingDirectory</key>
+    <string>/Library/OpenTW/data</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict><key>SuccessfulExit</key><false/></dict>
+    <key>ExitTimeOut</key>
+    <integer>600</integer>
+    <key>StandardOutPath</key>
+    <string>/Library/Logs/OpenTW/server.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Library/Logs/OpenTW/server-error.log</string>
+</dict>
+</plist>

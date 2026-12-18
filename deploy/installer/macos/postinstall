@@ -1,0 +1,45 @@
+#!/bin/sh
+set -eu
+
+account=_opentw
+group="/Groups/$account"
+user="/Users/$account"
+if ! dscl . -read "$group" PrimaryGroupID >/dev/null 2>&1; then
+    used=$({ dscl . -list /Users UniqueID; dscl . -list /Groups PrimaryGroupID; } | awk '{print $2}')
+    gid=499
+    while printf '%s\n' "$used" | grep -qx "$gid"; do
+        gid=$((gid - 1))
+        [ "$gid" -ge 400 ] || { echo "No available local service IDs." >&2; exit 1; }
+    done
+    dscl . -create "$group"
+    dscl . -create "$group" PrimaryGroupID "$gid"
+    dscl . -create "$group" Password '*'
+fi
+gid=$(dscl . -read "$group" PrimaryGroupID | awk '{print $2}')
+[ "$gid" -ge 400 ] && [ "$gid" -lt 500 ]
+if ! id -u "$account" >/dev/null 2>&1; then
+    uid=$gid
+    used=$(dscl . -list /Users UniqueID | awk '{print $2}')
+    while printf '%s\n' "$used" | grep -qx "$uid"; do
+        uid=$((uid - 1))
+        [ "$uid" -ge 400 ] || { echo "No available local service IDs." >&2; exit 1; }
+    done
+    dscl . -create "$user"
+    dscl . -create "$user" RealName "OpenTW Server"
+    dscl . -create "$user" UniqueID "$uid"
+    dscl . -create "$user" PrimaryGroupID "$gid"
+    dscl . -create "$user" NFSHomeDirectory /Library/OpenTW/data
+    dscl . -create "$user" UserShell /usr/bin/false
+    dscl . -create "$user" Password '*'
+    dscl . -create "$user" IsHidden 1
+fi
+[ "$(id -u "$account")" -ge 400 ] && [ "$(id -u "$account")" -lt 500 ]
+/Library/OpenTW/runtime/setup-storage.sh "$account" /Library/OpenTW/config /Library/OpenTW/data
+install -d -m 0700 -o "$account" -g "$account" /Library/Logs/OpenTW
+
+label=com.opentw.server
+if launchctl print "system/$label" >/dev/null 2>&1; then
+    launchctl bootout "system/$label"
+fi
+launchctl enable "system/$label"
+launchctl bootstrap system "/Library/LaunchDaemons/$label.plist"
