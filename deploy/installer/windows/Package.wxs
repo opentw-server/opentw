@@ -32,7 +32,7 @@
       </Files>
       <Files Directory="ADMINDIR" Include="$(var.PayloadRoot)\admin\**" />
       <Files Directory="NOTICESDIR" Include="$(var.PayloadRoot)\notices\**" />
-      <Component Id="StateDirectory" Directory="STATEDIR" Guid="*">
+      <Component Id="StateDirectory" Directory="STATEDIR" Guid="{5E0F461F-874B-41B5-9EA4-AD053A7F4592}">
         <CreateFolder>
           <PermissionEx Id="StateDirectoryAcl" Sddl="D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;LS)" />
         </CreateFolder>
