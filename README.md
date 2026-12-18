@@ -1,4 +1,9 @@
 # opentw
+
+<p align="center">
+  <img src="assets/opentw_logo.png" alt="OpenTW" width="600">
+</p>
+
 OpenTW is a free, open source version of the popular space trading game Tradewars.  It is designed to be fully backward
 and prompt-compatible with the Trade Wars Game server, which is owned and copyrighted by EIS.  It does not use the name Trade Wars anywhere
 in the software out of respect for the EIS trademarks and IP.  This is a new version of the classic game, completely written from scratch
