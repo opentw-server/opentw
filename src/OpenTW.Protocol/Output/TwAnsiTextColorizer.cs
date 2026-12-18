@@ -313,6 +313,12 @@ internal static partial class TwAnsiTextColorizer
             return line;
         }
 
+        // Commerce headers need their own palette even without optional assets.
+        if (line == "-=-=-        Docking Log        -=-=-" || CommerceTableSeparatorRegex().IsMatch(line))
+            return Wrap(ClassicMagenta, line);
+        if (CommerceTableHeadingRegex().IsMatch(line))
+            return Wrap(ClassicGreen, line);
+
         if (TwgsLiteralStyles.TryGet(line, out var referenceLine))
         {
             return referenceLine;
@@ -3156,11 +3162,6 @@ internal static partial class TwAnsiTextColorizer
             return Wrap(BrightRed, line);
         }
 
-        if (PortTableHeadingRegex().IsMatch(line))
-        {
-            return Wrap(BrightGreen, line);
-        }
-
         if (PlanetLandingHeaderRegex().IsMatch(line))
         {
             return Wrap(ClassicGreen, line);
@@ -3207,6 +3208,14 @@ internal static partial class TwAnsiTextColorizer
         if (CitadelConstructionRequirementRegex().IsMatch(line))
         {
             return ColorizeCitadelConstructionRequirement(line);
+        }
+
+        if (CitadelConstructionMissingRegex().Match(line) is { Success: true } missing)
+        {
+            var product = missing.Groups["product"];
+            return Green + "You need " + BrightYellow + missing.Groups["amount"].Value + Green +
+                (product.Success ? " units of " + BrightCyan + product.Value + Green : " Colonists") +
+                missing.Groups["suffix"].Value + Reset;
         }
 
         if (CitadelConstructionCompletionRegex().Match(line) is { Success: true } completion)
@@ -9668,6 +9677,9 @@ internal static partial class TwAnsiTextColorizer
     [GeneratedRegex(@"^(?<leading> {12})(?<amount>.{11})(?<label>Colonists to support the construction,|units of Fuel Ore,|units of Organics,|units of Equipment and|days to construct\.)$", RegexOptions.CultureInvariant)]
     private static partial Regex CitadelConstructionRequirementRegex();
 
+    [GeneratedRegex(@"^You need (?<amount>\d[\d,]*)(?: units of (?<product>Fuel Ore|Organics|Equipment)| Colonists)(?<suffix> to build a citadel\.|\.)$", RegexOptions.CultureInvariant)]
+    private static partial Regex CitadelConstructionMissingRegex();
+
     [GeneratedRegex(@"^(?<prefix>Citadel will be completed in )(?<days>\d+)(?<suffix> days!)$", RegexOptions.CultureInvariant)]
     private static partial Regex CitadelConstructionCompletionRegex();
 
@@ -9770,8 +9782,11 @@ internal static partial class TwAnsiTextColorizer
     [GeneratedRegex(@"^<(?<leftRank>\s*\d+)> (?<leftTitle>.+?)(?<leftGap>\s+)(?<leftExperience>\d[\d,]*)(?<middle>\s{3})<(?<rightRank>\s*\d+)> (?<rightTitle>.+?)(?<rightGap>\s+)(?<rightExperience>\d[\d,]*)$", RegexOptions.CultureInvariant)]
     private static partial Regex TraderRankThresholdRowRegex();
 
-    [GeneratedRegex(@"^\s*(Items\s+Status|-----\s+------|-=-=-|[-]{5,})", RegexOptions.CultureInvariant)]
-    private static partial Regex PortTableHeadingRegex();
+    [GeneratedRegex(@"^[ ]*Items +Status +Trading +(?:% of max|On Dock) +OnBoard *$", RegexOptions.CultureInvariant)]
+    private static partial Regex CommerceTableHeadingRegex();
+
+    [GeneratedRegex(@"^[ ]*-{5} +-{6} +-{7} +(?:-{8}|-{7}) +-{7} *$", RegexOptions.CultureInvariant)]
+    private static partial Regex CommerceTableSeparatorRegex();
 
     [GeneratedRegex(@"^(?<leading>\s*)(?<sector>\d[\d,]*)(?<gap1>\s+)(?<fighters>\d[\d,]*)(?<gap2>\s{2,})(?<owner>.*?)(?<gap3>\s{2,})(?<type>Defensive|Offensive|Toll)$", RegexOptions.CultureInvariant)]
     private static partial Regex DeployedFighterReportRowRegex();

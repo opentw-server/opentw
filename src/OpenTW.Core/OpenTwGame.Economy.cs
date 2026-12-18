@@ -249,8 +249,10 @@ public sealed partial class OpenTwGame
                      .Select(sectorId => _sectors[sectorId])
                      .SelectMany(GetPlanetInventories))
         {
+            var liveVersion = inventory.LiveEditInventoryState?.Observe(inventory);
             AdvancePlanetaryTreasuryInterest(inventory, now);
             AdvancePlanetaryProduction(inventory, now);
+            inventory.LiveEditInventoryState = liveVersion?.CaptureAutomaticProduction(inventory);
         }
 
         var completedDays = (now - _planetaryEconomyUpdatedAtUtc).Ticks / TimeSpan.TicksPerDay;

@@ -977,6 +977,10 @@ public sealed partial class OpenTwGame
             AccountPasswordHash = accountPasswordHash,
             IsOnline = true,
             ShipName = shipName,
+            // The legacy starter path also needs a bare hull; PlayerState's
+            // compatibility defaults must not grant optional scanner hardware.
+            PlanetScanner = false,
+            LongRangeScanner = "None",
             Credits = _gameplayRules.InitialCredits,
             Holds = _gameplayRules.InitialHolds,
             Fighters = _gameplayRules.InitialFighters,

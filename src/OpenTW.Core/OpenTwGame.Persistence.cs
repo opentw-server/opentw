@@ -1254,9 +1254,11 @@ public sealed partial class OpenTwGame
 
     private static PlanetInventory ClonePlanetInventory(PlanetInventory inventory)
     {
+        inventory.LiveEditInventoryState = inventory.LiveEditInventoryState?.Observe(inventory);
         var clone = new PlanetInventory
         {
             RegistryNumber = inventory.RegistryNumber,
+            LiveEditInventoryState = inventory.LiveEditInventoryState,
             AlienHomeworldRaceId = inventory.AlienHomeworldRaceId,
             CreatorName = inventory.CreatorName,
             OwnerName = inventory.OwnerName,

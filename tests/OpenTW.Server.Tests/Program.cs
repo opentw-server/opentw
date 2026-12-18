@@ -8,11 +8,14 @@ using OpenTW.Core;
 using OpenTW.Data;
 using OpenTW.Server;
 
-if (args.Contains("--asset-free"))
-{
-    AssetFreeCandidateTests.Run();
-    return;
-}
+ReleaseAssetTests.Run();
+if (args.Contains("--release-assets")) return;
+
+CommerceAnsiTests.Run();
+if (args.Contains("--commerce-ansi")) return;
+
+AlienFighterDeploymentTests.Run();
+if (args.Contains("--alien-fighters")) return;
 
 await ConcurrentMapBuildIsSingleFlight();
 await MapRevisionsAndLeases();

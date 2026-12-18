@@ -12801,8 +12801,10 @@ public sealed partial class OpenTwGame
             IsEscapePod = shipClass.IsEscapePod,
             HasInterdictorGenerator = shipClass.HasInterdictorGenerator,
             InterdictorActive = false,
-            PlanetScanner = shipClass.HasPlanetScanner,
-            LongRangeScanner = shipClass.LongRangeScanner,
+            // SHIPD scanner flags describe what this hull may carry. Optional
+            // scanners are installed by hardware purchases, not by buying a hull.
+            PlanetScanner = false,
+            LongRangeScanner = "None",
             TransportRange = shipClass.TransportRange,
             Password = password,
             BuiltAtUtc = _timeProvider.GetUtcNow()
@@ -12924,7 +12926,6 @@ public sealed partial class OpenTwGame
         player.PendingRefitPurchase = null;
         player.PendingShipyardCargoHolds = 0;
         player.PendingShipyardCargoHoldsCost = 0;
-        player.PromptMode = GetRefitChoicePromptMode(player);
 
         if (selection is "Y" && quantity > 0)
         {
@@ -12942,11 +12943,10 @@ public sealed partial class OpenTwGame
 
             player.Holds += quantity;
             player.Credits -= cost;
+            SyncCurrentShip(player);
         }
 
-        return new GameCommandResult(
-            $"You have {player.Credits:N0} credits.\r\n" +
-            RenderShipyardRefitChoicePrompt());
+        return CompleteRefitPurchase(player);
     }
 
     private GameCommandResult ExecuteShipyardFightersPrompt(PlayerState player, string command)
@@ -17123,15 +17123,18 @@ public sealed partial class OpenTwGame
             : "\r\nYou enter your ship as the conveyor drones position the ship on the\r\n" +
               "immense transport pad.  The huge transference generators engage...\r\n\r\n";
         var header = returnPromptMode == PromptMode.Command
-            ? introduction +
-              "<Transport to Ship>\r\n\r\n" +
-              "WARNING!  Any unmanned ships in FedSpace will be automatically\r\n" +
-              "repossessed if left there overnight (no littering!).\r\n" +
-              "[Pause]\r\n"
+            ? introduction + "<Transport to Ship>\r\n\r\n"
             : introduction;
+        var warning = returnPromptMode == PromptMode.Command &&
+            (player.CurrentSectorId is >= 1 and <= 10 || player.CurrentSectorId == GetStardockSectorId())
+                ? "WARNING!  Any unmanned ships in FedSpace will be automatically\r\n" +
+                  "repossessed if left there overnight (no littering!).\r\n" +
+                  "[Pause]\r\n"
+                : string.Empty;
         return new GameCommandResult(
             new TerminalOutputBuilder()
                 .AppendAbortableText(header)
+                .AppendText(warning)
                 .AppendOutput(RenderTransporterPromptOutput(player))
                 .ToOutput());
     }
@@ -30790,13 +30793,6 @@ public sealed partial class OpenTwGame
             prefix +
             "You don't have anything they want, and they don't have anything you can buy.\r\n\r\n" +
             $"You have {player.Credits:N0} credits and {GetEmptyCargoHolds(player)} empty cargo holds.\r\n");
-    }
-
-    private PromptMode GetRefitChoicePromptMode(PlayerState player)
-    {
-        return IsClassZeroPort(player)
-            ? PromptMode.PortRefitChoice
-            : PromptMode.ShipyardRefitChoice;
     }
 
     private bool IsClassZeroPort(PlayerState player)

@@ -3025,7 +3025,10 @@ public sealed partial class OpenTwSession
         var isTransporterDetails =
             text.Contains("Ship Name      :", StringComparison.Ordinal) &&
             text.Contains("Choose which ship to beam to (Q=Quit) ", StringComparison.Ordinal);
-        if (!isDailyJournal && !isComputerMail && !isComputerHelp && !isStarportConstructionHelp && !isTransporterDetails)
+        var isTransporterEntry = _player?.PromptMode == PromptMode.TransporterShip &&
+            text.Contains("<Transport to Ship>\r\n", StringComparison.Ordinal);
+        if (!isDailyJournal && !isComputerMail && !isComputerHelp && !isStarportConstructionHelp &&
+            !isTransporterDetails && !isTransporterEntry)
         {
             return response;
         }

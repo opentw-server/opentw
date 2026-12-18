@@ -9,7 +9,7 @@ bash tools/smoke-release.sh osx-arm64 /tmp/opentw-package
 ```
 
 See [Operations](operations.md) for configuration and state recovery. This
-source set has built-in text help, no bundled imported game presets, and no
-optional legacy artwork or tip catalog. Administrators can still import
+source set includes the runtime ANSI artwork, palettes and game help.
+There are no bundled imported game presets. Administrators can still import
 their own game configurations. OpenTW is distributed under the
 [MIT License](../LICENSE); bundled third-party notices are retained.

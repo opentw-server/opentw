@@ -568,6 +568,11 @@ public sealed class PlanetInventory : System.Text.Json.Serialization.IJsonOnDese
 
     public long RegistryNumber { get; set; }
 
+    // Allocated only when this planet is inspected in the live editor. Retained
+    // in snapshots so durable pending edits can be recovered after a restart.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PlanetLiveEditInventoryState? LiveEditInventoryState { get; set; }
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? AlienHomeworldRaceId { get; set; }
 

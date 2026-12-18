@@ -2678,10 +2678,10 @@ public sealed partial class OpenTwGame
         var canPurchaseClassZeroUpgrade = !HasActiveAlienPortPair(alien) &&
             AlienCanPurchaseClassZeroUpgrade(alien, profile);
         var classZeroUpgradeSectorId = canPurchaseClassZeroUpgrade &&
-            _classZeroSectorIds.Contains(alien.CurrentSectorId)
+            IsAlienMaintenancePort(alien.CurrentSectorId)
                 ? alien.CurrentSectorId
                 : canPurchaseClassZeroUpgrade && needsFighterResupply
-                    ? FindNearestAlienClassZeroSector(alien)
+                    ? FindAlienClassZeroMaintenanceSector(alien)
                     : null;
         var resupplySectorId = hardwareMaintenanceSectorId ??
             classZeroUpgradeSectorId ??
@@ -2748,7 +2748,7 @@ public sealed partial class OpenTwGame
             return AlienAiMode.Attack;
         }
 
-        return profile.Trades && sector.Port is { IsUnderConstruction: false }
+        return profile.Trades && IsAlienCommodityPort(sector.Port)
             ? AlienAiMode.Trade
             : AlienAiMode.Seek;
     }
@@ -2852,7 +2852,7 @@ public sealed partial class OpenTwGame
 
         if (!profile.FortifiesHomeSpace ||
             !alien.AlienHomeSpaceSectorIds.Contains(sector.Id) ||
-            IsSectorFortifiedByAlienRace(sector, alien.AlienRaceName))
+            sector.Fighters > 0)
         {
             return false;
         }
@@ -3443,14 +3443,38 @@ public sealed partial class OpenTwGame
             return homeSectorId;
         }
 
-        return FindNearestAlienClassZeroSector(alien);
+        return FindAlienClassZeroMaintenanceSector(alien);
     }
 
-    private long? FindNearestAlienClassZeroSector(PlayerState alien)
+    private bool IsAlienMaintenancePort(long sectorId) =>
+        sectorId != 1 && _classZeroSectorIds.Contains(sectorId) &&
+        _sectors[sectorId].Port is { Class: 0, IsUnderConstruction: false };
+
+    private long? FindAlienClassZeroMaintenanceSector(PlayerState alien)
     {
-        return FindNearestReachableSector(
-            alien.CurrentSectorId,
-            _classZeroSectorIds.Where(sectorId => _sectors[sectorId].Port?.Class == 0));
+        if (IsAlienMaintenancePort(alien.CurrentSectorId))
+        {
+            return alien.CurrentSectorId;
+        }
+
+        if (alien.AlienTargetSectorId is { } target && IsAlienMaintenancePort(target) &&
+            FindShortestPath(alien.CurrentSectorId, target).Count > 1)
+        {
+            return target;
+        }
+
+        var candidates = _classZeroSectorIds.Where(IsAlienMaintenancePort).ToArray();
+        var first = candidates.Length > 1 ? _randomNext(0, candidates.Length) : 0;
+        for (var i = 0; i < candidates.Length; i++)
+        {
+            var sectorId = candidates[(first + i) % candidates.Length];
+            if (FindShortestPath(alien.CurrentSectorId, sectorId).Count > 1)
+            {
+                return sectorId;
+            }
+        }
+
+        return null;
     }
 
     private long? FindAlienHardwareMaintenanceSector(PlayerState alien)
@@ -3566,7 +3590,7 @@ public sealed partial class OpenTwGame
         {
             var portTarget = adjacentSectorIds.FirstOrDefault(sectorId =>
                 sectorId != rememberedFirstPortId &&
-                _sectors[sectorId].Port is { IsUnderConstruction: false } &&
+                IsAlienCommodityPort(_sectors[sectorId].Port) &&
                 (!profile.Shy || !_players.Values.Any(player =>
                     !player.IsAlien &&
                     player.IsOnline &&
@@ -3588,6 +3612,9 @@ public sealed partial class OpenTwGame
         alien.AlienTradePortBId is null
             ? firstPortId
             : null;
+
+    private static bool IsAlienCommodityPort(PortInfo? port) =>
+        port is { Class: >= 1 and <= 8, IsUnderConstruction: false };
 
     private static bool IsUsefulAlienTradePort(PlayerState alien, PortInfo port)
     {
@@ -3612,7 +3639,7 @@ public sealed partial class OpenTwGame
         var profile = ResolveAlienBehaviorProfile(alien.AlienRaceName);
         if (!profile.TradesPortPairs ||
             currentSector.Port is null ||
-            currentSector.Port.IsUnderConstruction)
+            !IsAlienCommodityPort(currentSector.Port))
         {
             ClearAlienPortPair(alien);
             return hadActivePair
@@ -3634,7 +3661,7 @@ public sealed partial class OpenTwGame
             if (otherSectorId > 0 &&
                 path.Count is > 1 and <= 5 &&
                 _sectors.TryGetValue(otherSectorId, out var otherSector) &&
-                otherSector.Port is { IsUnderConstruction: false } otherPort)
+                otherSector.Port is { } otherPort && IsAlienCommodityPort(otherPort))
             {
                 var currentMask = GetPortProductAvailabilityMask(
                     currentSector.Port,
@@ -3673,7 +3700,7 @@ public sealed partial class OpenTwGame
         if (alien.AlienTradePortAId is { } previousPortId &&
             previousPortId != currentSector.Id &&
             _sectors.TryGetValue(previousPortId, out var previousSector) &&
-            previousSector.Port is { IsUnderConstruction: false } previousPort)
+            previousSector.Port is { } previousPort && IsAlienCommodityPort(previousPort))
         {
             var path = FindShortestPath(currentSector.Id, previousPortId, maximumPathLength: 4);
             if (path.Count is > 1 and <= 5 &&
@@ -3699,7 +3726,7 @@ public sealed partial class OpenTwGame
 
     private void RouteAlienToClassZeroMaintenance(PlayerState alien)
     {
-        if (FindNearestAlienClassZeroSector(alien) is not { } sectorId)
+        if (FindAlienClassZeroMaintenanceSector(alien) is not { } sectorId)
         {
             alien.AlienTargetSectorId = null;
             return;
@@ -3887,7 +3914,7 @@ public sealed partial class OpenTwGame
     private void QueueAlienResupplyNotification(PlayerState alien, Sector sector, bool landing)
     {
         if (sector.Port is { IsUnderConstruction: false } &&
-            (sector.Port.Class == 0 || IsStardockSector(sector.Id)))
+            (IsAlienMaintenancePort(sector.Id) || IsStardockSector(sector.Id)))
         {
             QueueAlienPortNotification(alien, sector, landing);
             return;
@@ -3957,9 +3984,9 @@ public sealed partial class OpenTwGame
             ApplyShip(alien, ship);
         }
 
-        if (sector.Port is { Class: 0, IsUnderConstruction: false })
+        if (IsAlienMaintenancePort(sector.Id) && sector.Port is { } maintenancePort)
         {
-            PurchaseAlienClassZeroUpgrades(alien, profile, sector.Port);
+            PurchaseAlienClassZeroUpgrades(alien, profile, maintenancePort);
         }
         else
         {
@@ -4305,7 +4332,7 @@ public sealed partial class OpenTwGame
         return otherSectorId is { } id &&
             FindShortestPath(currentSector.Id, id, maximumPathLength: 4).Count is > 1 and <= 5 &&
             _sectors.TryGetValue(id, out var otherSector) &&
-            otherSector.Port is { IsUnderConstruction: false } otherPort
+            otherSector.Port is { } otherPort && IsAlienCommodityPort(otherPort)
                 ? otherPort
                 : null;
     }
@@ -5276,7 +5303,8 @@ public sealed partial class OpenTwGame
         long defeatedFighters)
     {
         ClearSectorFighterOwnership(sector);
-        if (IsFederationArmamentSector(sector.Id))
+        if (IsFederationArmamentSector(sector.Id) ||
+            !alien.AlienHomeSpaceSectorIds.Contains(sector.Id) && alien.AlienHomeSectorId != sector.Id)
         {
             sector.Fighters = 0;
             return;
@@ -5471,33 +5499,7 @@ public sealed partial class OpenTwGame
             }
         }
 
-        if (ResolveAlienDeployedFighterEncounter(
-                alien,
-                sector,
-                now,
-                engageNonOffensiveFighters) ||
-            sector.Fighters > 0 || alien.IsEliminated || alien.IsEscapePod)
-        {
-            return;
-        }
-
-        if (IsFederationArmamentSector(sector.Id))
-        {
-            return;
-        }
-
-        var reserve = alien.MaxFighters / 2;
-        var available = Math.Max(0, alien.Fighters - reserve);
-        if (available <= 0 || alien.AlienMoveCounter % 4 != 0)
-        {
-            return;
-        }
-
-        var deployed = Math.Min(available, Math.Max(1, available / 10));
-        alien.Fighters -= deployed;
-        SetAlienSectorFighterOwnership(sector, alien, deployed);
-        SyncCurrentShip(alien);
-        QueueAlienResourceActivityNotification(alien, sector, " deploys some fighters.");
+        ResolveAlienDeployedFighterEncounter(alien, sector, now, engageNonOffensiveFighters);
     }
 
     private void SetAlienSectorFighterOwnership(

@@ -23,6 +23,10 @@ public sealed partial class OpenTwGame
 {
     private static readonly JsonSerializerOptions LiveJson = new(JsonSerializerDefaults.Web);
     private const long LiveMaximumInteger = 9_007_199_254_740_991; // exact browser integer range
+    // Automatic production updates a tracked inventory baseline; other inventory
+    // changes advance its token and continue to reject stale edits.
+    private static readonly HashSet<string> LivePlanetInventoryFields =
+        ["FuelOre", "Organics", "Equipment", "Fighters", "TreasuryCredits", "FuelOreColonists", "OrganicsColonists", "EquipmentColonists"];
 
     public OpenTwLivePage ListLiveRecords(string kind, string? search = null, int offset = 0, int limit = 50)
     {
@@ -175,6 +179,7 @@ public sealed partial class OpenTwGame
         public Action<IReadOnlyList<string>> AfterEdit = _ => { };
         public Func<string>? UpdatedId;
         public string VersionExtra = "";
+        public IReadOnlySet<string>? VersionIgnoredFields;
 
         public void Field(string key, string label, object? value, string group = "Overview", Action<object?>? set = null,
             bool advanced = false, double? min = null, double? max = null, IReadOnlyList<OpenTwLiveOption>? options = null, string? help = null, string? format = null)
@@ -197,7 +202,8 @@ public sealed partial class OpenTwGame
         {
             var version = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
                 game.UniverseId + ":" + kind + ":" + id + ":" + VersionExtra + ":" + JsonSerializer.Serialize(
-                    Values.Where(pair => pair.Key is not ("LastActiveAtUtc" or "DailyPlayTimeMilliseconds"))
+                    Values.Where(pair => pair.Key is not ("LastActiveAtUtc" or "DailyPlayTimeMilliseconds") &&
+                        VersionIgnoredFields?.Contains(pair.Key) != true)
                         .ToDictionary(pair => pair.Key, pair => pair.Value), LiveJson))));
             return new(kind, id, title, version, game._timeProvider.GetUtcNow(), Fields, Values);
         }
@@ -590,7 +596,9 @@ public sealed partial class OpenTwGame
                 var definition = _shipCatalog.Single(c => c.CategoryNumber.ToString() == newClassKey);
                 var template = CreatePurchasedShip(ship.Id, ship.Name, definition, ship.SectorId, ship.IsCorporate, ship.Password);
                 ship.Type = definition.Name;
-                foreach (var key in new[] { "MaxHolds", "MaxFighters", "MaxShields", "MaxFightersPerAttack", "OffensiveOdds", "DefensiveOdds", "TurnsPerWarp", "CanLandOnPlanets", "HasEscapePod", "IsEscapePod", "HasInterdictorGenerator", "PlanetScanner", "LongRangeScanner", "TransportRange" })
+                // Changing a live hull's class is not a new purchase. Keep its
+                // installed scanners (including explicit edits in this request).
+                foreach (var key in new[] { "MaxHolds", "MaxFighters", "MaxShields", "MaxFightersPerAttack", "OffensiveOdds", "DefensiveOdds", "TurnsPerWarp", "CanLandOnPlanets", "HasEscapePod", "IsEscapePod", "HasInterdictorGenerator", "TransportRange" })
                 { var p = typeof(PlayerShipState).GetProperty(key)!; p.SetValue(ship, p.GetValue(template)); }
                 if (!ship.HasInterdictorGenerator) ship.InterdictorActive = false;
             }
@@ -621,6 +629,10 @@ public sealed partial class OpenTwGame
         var classKey = currentClass?.CategoryNumber.ToString() ?? "current";
         var newClassKey = classKey;
         var r = new LiveRecordBuilder("planets", id, NormalizePlanetName(sector.Planets[location.Index]));
+        var inventoryVersion = (planet.LiveEditInventoryState ?? PlanetLiveEditInventoryState.Capture(planet, Guid.NewGuid())).Observe(planet);
+        planet.LiveEditInventoryState = inventoryVersion;
+        r.VersionExtra = inventoryVersion.Token.ToString();
+        r.VersionIgnoredFields = LivePlanetInventoryFields;
         r.Field("RegistryNumber", "Planet registry", registry);
         var destination = sector.Id; var newName = NormalizePlanetName(sector.Planets[location.Index]);
         r.Field("SectorId", "Sector", sector.Id, "Location", value => destination = Convert.ToInt64(value), min: 1,

@@ -1,0 +1,202 @@
+record,keyword,plural,metadata_hex,text_1,text_2
+0, , ,00 00 20 00 00, , 
+1,PORT,PORTS,32 00 18 01 00,"I've been a lot o' places, but there are still places I ain't been.",The gains can be great when you're the first to find a trading port.
+2,PORT,PORTS,F4 01 42 02 00,"If you've learned the tricks o' the trade well, robbin' a port is a chance",for some quick profits.
+3,PLANET,PLANETS,DC 05 06 03 00,I won't get near a planet that can transwarp.  Planets made with Genesis,torpedoes are too unstable.  Too many in a sector and they'll collide.
+4,FED SPACE,PROTECTION,64 00 00 09 00,The Feds are a mighty righteous bunch.  They won' protect you in Fed Space,if you've done even the littlest thing wrong.
+5,UNDERGROUND,,58 02 06 05 00,I've learned ya gotta make friends with both sides of the law.  If,"you want to get to the Underground, look around the StarDock"
+6,MISSILES,PHOTON MISSILES,F4 01 06 06 00,Photon Missiles can really blow a planet to the next universe.,
+7,CORBOMITE ,DEVICE,F4 01 42 06 00,Invest in Corbomite Devices.  The payback is well worth it.,
+8,RETREAT,FIGHTERS,64 00 06 08 00,"Cowards NEED to be afraid.  If you retreat from your enemies, there's",no guarantee you'll get away.  
+9,PHOTON MISSILES,MISSILE,C8 00 47 04 00,That scoundrel at the Hardware Emporium sells those Photon Missiles for,"a lot of money, but you'd be better off buyin' fighters or mines."
+10,MOVE,TRAVEL,01 00 42 01 00,Space travel has surely advanced durin' my time.  You don't even have to hit,"an ""M"" from your control panel to move between sectors anymore."
+11,POLICE,FEDSPACE POLICE,64 00 06 02 00,The FedSpace Police are an odd lot awright.  'Matter a fact their ,headquarters are only open on odd minutes.
+12,PLANET,PLANETS,2C 01 06 06 00,I've owned a planet or two in my time.  The best way I found to keep,'em is to put fighters on them.
+13,PLANETS,SCANNERS,90 01 06 08 00,Better safe than sorry I always say.  You should get a scanner and scan,all enemy planets before trying to land.
+14,PHOTON MISSILE,MISSILES,28 00 42 07 00,Photon Missiles can be hazardous to your health.,
+15,DEFENSE,HOME,DC 05 42 03 00,Defendin' the sectors a couple of warps out from your home base is a ,trick the Ferrengi teach.  The best defense is a w-i-d-e offense.
+16,MINES,MINE,4B 00 47 04 00,Mines make good fences.,
+17,PLANETS,PLANET,3C 00 47 03 00,Planets are nice.  Ya' can't grow anything in Outer Space.,
+18,CARGO,JETTISON,E8 03 35 05 00,Be very careful about dumping cargo in FedSpace.  They get very picky,about people litterin' up the place.
+19,VOIDS,AVOID,F4 01 EB 03 00,Be sure to set your avoided sectors early each turn.,
+20,EVICT,CITADEL,D0 07 EB 03 00,Always evict the traders in a citadel when you overtake a planet.,
+21,COLONISTS,COLONIST,1E 00 0E 01 00,The colonists you get from Terra can really produce the goods for ya.,
+22,COLONISTS,COLONIST,2C 01 0E 02 00,Terra must have good air or something because once you get the colonists,"to a new planet, they procreate at varying rates."
+23,COLONISTS,COLONIST,64 00 0E 01 00,"If you don't watch the little beggars, they'll rob you blind.  When you get ","too many of 'em, your production rate will decrease."
+24,COLONISTS,PLANETS,2C 01 06 07 00,A fast way to get ahead in the Tradin' business is to get a planet and the,colonize the 'ell outta 'er.
+25,CITADEL,EVICT,B8 0B 00 02 00,"When you evict your opponents from their citadel, they leave the planet.",That means they're just sittin' ducks out in the sector.
+26,SECTORS,WARPS,64 00 42 05 00,Have you ever run across any of th' varyin' warps.  Sometimes you can get,"into a sector, then the warp lane vanishes.  Kinda like a worm hole."
+27,BEACON,BEACONS,C8 00 42 07 00,"Did you know that the more words there are on a marker beacon, the higher",its relative density.
+28,FIGHTERS,ALIGNMENT,64 00 00 03 00,"Anytime you have the chance, attack fighters.  If nothing else, it'll give",you some experience.
+29,CLAIM,PLANET,FA 00 47 08 00,I always claimed any planet I made as well as the ones I managed to,"overtake.  Yeah, I always say, ""Stake your claim""."
+30,WARPS,WARP LANES,D0 07 42 03 00,Have ya ever run across any of them unstable warp lanes.  Damnest thing,"I ever saw.  One minute you can get to a sector, the next you can't."
+31,STARDOCK,,32 00 0E 02 00,"The StarDock is the home for some characters of ""questionable"" reputation",if ye catch my drift.  Know where you're going or ya might get mugged.
+32,SCANNER,SCANNERS,EE 02 37 07 00,Density scanners don't use the power that holographic scanners use so you can,see around without using any turns.
+33,COMPUTER,UNDERGROUND,C4 09 42 02 00,The Underground has an upgrade available for your on-board computer.  Go,there and ask around.  Don't tell 'em I told you or that'll be the end of me.
+34,FIGHTER,EXPERIENCE,45 01 42 07 00,"If you don't want to be called a coward, never run away from a fight.",
+35,BEACON,BEACONS,FA 00 42 05 00,I heard through the grapevine that the more words you put on a Marker,"Beacon, the higher the relative density in that sector."
+36,MERCENARIES,FIGHTERS,52 03 42 03 00,Rogue Mercenaries are worth more experience points than other players,fighters are.
+37,STARPORT,CONSTRUCTION,97 04 42 04 00,You might be able to get your Starport constructed faster if you grease some,palms.  Go to the Underground and see about bribing the Inspectors.
+38,AUTOPILOT,EXPRESS,4B 00 42 06 00,"If ya really want to haul, hit the space bar while in Express mode.",
+39,PLAYER,INFO,55 00 42 04 00,The most important player to check information on is YOU.  You don't want to ,be caught out in nowhere with no turns left.
+40,PORTS,TRADE,C4 09 42 03 00,I never used Interplanetary Trade Agreements.  Those backstabbin' creatures,at the ports never give you a decent price on your merchandise.
+41,FED SPACE,FED LAW,F4 01 20 05 00,Thar's an awful lot of misinformation around about Fed Space.  Some poor,slobs even think all Class 0 ports are protected areas.
+42,FED SPACE,PROTECTION,E8 03 00 06 00,"The Feds are good about protecting the little trader just gettin' started,",but don't expect their help if you get too big or if you go piratin'.
+43,FED SPACE,PROTECTION,D0 07 00 03 00,The Feds won't help you at all if your experience gets above 1000.,Not even if you're as good as Mary Poppins.
+44,FIGHTER,FIGHTERS,E8 03 47 08 00,Leavin' single fighters all over the galaxy will give you a lotta,information about where other traders are.
+45,VIDEON,DREW,02 00 20 08 00,I know Videon.  He's the guy who opened up the new theatre in the StarDock.,
+46,TAVERN,STARDOCK,17 00 42 04 00,"If you have to use the facilities, the ones in the Tavern are the cleanest.","Mind you, you don't want to believe everythin' you read on the walls."
+47,JETTISON,CARGO,60 09 42 03 00,"When you dump your holds out in space, be sure no one's around.  Those sneaky",FedPolice will ticket you for littering no matter where you are.
+48,ALIGNMENT,GOOD,53 00 00 05 00,"If you've been just a bit bad, keep trading every day.  Your alignment will",be back to good before you know it.
+49,ALIGNMENT,BAD,4F 00 00 05 00,"If you decided to stay on the wrong side of the law, you'll have to work","at it.  If ya play neutral, y'll lose all the benefits of bein' bad."
+50,ALIGNMENT,GOOD,96 00 00 03 00,"If you want to find out how to raise your alignment, ask around.","A good rule of thumb is: if it helps the Federation, it'll raise alignment."
+51,TRANSWARP,PLANET,84 03 06 03 00,TransWarp drives on planets are great if you know where you're going.,"But if you try to TransWarp blind, you can materialize inside a planet."
+52,FERRENGI,,64 00 00 02 00,"Remember - it don't matter if you're good or bad, the Ferrengi is the enemy.",
+53,FERRENGI,,96 00 00 04 00,The Ferrengi are such low life that no one cares for 'em.  If you kill off,"them or their fighters, you get extra experience."
+54,FERRENGI,,D0 07 00 07 00,The Ferrengi have stolen the technology for specialized ships.  Watch out!,
+55,FERRENGI,,DC 05 00 06 00,Beware the Ferrengi scum.  They will sneak up on you when you least expect it.,
+56,FERRENGI,,E8 03 00 04 00,Be sure to well defend your planets.  The Ferrengi will rob you blind.,
+57,SCOUT,MARAUDER,32 00 00 03 00,"A Scout can get you way up in the rankin', but it'll be damnear impossible",to stay there in that ship.
+58,STARSHIP,CORPORATE,C8 00 00 04 00,Corporate StarShips are the top o' the line.  No ship can do more.,But you have to work long and hard before the Feds'll commission ya.
+59,STARSHIP,COMMISSION,DC 05 00 03 00,Fed Commissions will get you a StarShip.  You'll have a great advantage.,But the Fed Commissions have strings attached.  You'll pay in the end.
+60,PLANET,AGREEMENT,F4 01 00 05 00,Be sure to read the fine print when you go into a Trade Agreement with the,tightwads at the Ports.  They'll offer almost half the goin' rate.
+61,PORTS,STARPORTS,64 00 06 09 00,All Starports are well defended an' you'd be well advised to refrain from,attacking any of them.
+62,PORTS,ROBBING,C8 00 42 08 00,Raiding ports can lead to a nasty premature end to a trader's career.,
+63,PORTS,ATTACK,32 00 42 07 00,Attacking a Class 0 or a Class 9 port is as good as suicide.,
+64,PORTS,PORT,D0 07 42 05 00,Some ports I've run across actually GIVE their products away.,
+65,UNDERGROUND,CONTRACTS,E2 04 20 03 00,Ya' better check with the Bad Guys to see if anyone put a contract out on you.,"If you get *too* good, they'll put one on you themselves."
+66,FERRENGI,FERENGI,21 02 20 06 00,"The longer the game, the stronger the Ferrengi get.",
+67,ALIENS,ALIEN,FC 08 20 02 00,"As you go about your tradin', beware of the alien traders from outside",our galaxy. But check their alignment before you go attackin' em.
+68,AUTHOR,GARY MARTIN,02 00 20 03 00,"Yeah, he's a nice enough guy.  Too much spare time on his hands, though.",
+69,QUIT,,05 00 20 03 00,"Don't be a quitter.  Keep trying.  Never say, ""die"".  Don't give up the ship.",Keep your chin up.  Keep a stiff upper lip.  Have a nice day.
+70,EXPLORE,UNIVERSE,F4 01 20 04 00,Check your travelogue (your known universe) every now and then.  These are,the only way you'll get a port report or inter-sector warp reports.
+71,PLANET CLASS,PLANET TYPE,60 09 20 03 00,"Even tho' it might not look like it at first, all planet types have some",value to them.  Use your resources and make the most of your planets.
+72,REGISTER,UNREGISTERED,05 00 20 05 00,You'll always have more fun trading in a registered universe than you will,in an unregistered one.
+73,SINGLES BAR,BAR,FA 00 20 05 00,You can pick up some interesting companionship in there if you catch my drift.,You can choose from any of the five sexes.  Practice safe orchnect.
+74,FEDERATION,TAXES,C4 09 20 03 00,"If you carry too much money on you, the Feds find out someway.  Good guys will",get taxed to help fight the Ferrengi.  You *do* get alignment points for it.
+75,TRADER,TRADERS,05 00 20 05 00,"There's lots of traders out there - us, Ferrengi, the Feds and Aliens.",
+76,STARPORT,UPGRADE,34 08 20 02 00,Upgrading Starports is helpful when you have a planet in the same sector.,Watch out for the law of diminishing returns.
+77,ASTEROID,ASTEROID,05 00 20 03 00,I had 'em once.  Try Preparation H.,
+78,TRI CRON,GAMBLE,DC 05 20 04 00,I play that all the time.  Pretty good if I do say so.  The trick is to,use the same sequence in each round.  I use 2 3 1 myself.
+79,TRI CRON,GAMBLE,F4 01 20 03 00,I saw a trader from the Draconian System win enough to buy a fleet of ships.,The jackpot can get really high and you have a 50/50 chance of winning.
+80,GALACTIC BANK,BANK,5E 01 20 04 00,You'll never see a more secure bank anywhere in the cosmos.  And you'll ,"never see them pay a penny's interest, either."
+81,FUEL ORE,ORE,FA 00 0F 03 00,Ore is necessary if yer corporation is getting big.  You'll need tons of it,to defend your planets and to Transwarp your ship or planets around.
+82,ORGANICS,COMMODITIES,5E 01 0F 04 00,Organics are easiest to find on Earth-type planets and Oceanic planets.,
+83,PSYCHIC PROBE,TRADING,5E 01 0F 04 00,Trading is always easier with a psychic probe.  You can find out where your,price is compared to what the cheatin' scum will take - then adjust your offer
+84,FIGHTER,FIGHTERS,E8 03 0F 05 00,Never leave fighters on a planet without a level 2 Citadel.  You're just ,askin' for trouble.  Take them off the planet and put 'em in the sector.
+85,CITADEL,PLANET,DC 05 0F 05 00,The only way to protect your Citadel while it's being constructed is by using,lots of fighters and mines in the sector.
+86,SHIP,SHIPS,E2 04 CB 07 00,You'll be sorry if you get a ship manufactured by Martel Matra.  They get,a much lower trade-in than ships by other manufacturers.
+87,THEATRE,THEATER,32 00 61 04 00,"Since they have 512 individual ViewScreens, they can show the original Rocky",and all its sequels simultaneously.
+88,PORT,CLASS 0 PORTS,F4 01 05 06 00,The prices at the Class 0 ports used to change from minute to minute.  Now,they're much more stable.  The prices won't change for days.
+89,UNDERGROUND,PASSWORD,DC 05 05 04 00,Be sure you know the password before you try to get into the Underground.,"The more you try the wrong password, the angrier the bouncer gets."
+90,STARDOCK,HOURS,4B 00 05 03 00,Business has been so good here at the tavern and at the Hardware Emporium that,they had to open up their hours to 24 hours every day of the week.
+91,SHIP,SCOUT MARAUDER,B0 04 05 06 00,There's been a recent engineering improvement in the Scout Marauder.  They've ,added Density Scanner capability.  Now Scouting can is very efficient.
+92,PORT,PORTS,14 05 05 07 00,Trading at ports off the beaten path can be extra profitable.  All those ports,offer a big price break for their first customer.
+93,BANK,CONTRACT,4B 00 05 04 00,You don't have to put out a contract or bounty on someone.  Offer another ,"trader $$ for helping you.  When the job's done, deposit the $ in his account."
+94,CORBOMITE,CORBOMITES,E2 04 00 04 00,"If you have enough corbomite devices to destroy the bum that destroyed you, ",you get the experience points just as if you'd been the attacker.
+95,THEATRE,THEATER,64 00 00 05 00,I recommend you see Vulcan Thunder (***1/2).  Look to see if you can find,the hidden message in the planet scene.
+96,TOW,TOWING,E8 03 00 06 00,I knew a foul old trader that used his tractor beam to tow people right next,to FedSpace just to make them a sitting duck for the next person to come by.
+97,TOW,TOWING,58 02 00 04 00,"If a member of your Corporation gets stuck out in space, use your tractor",beam to get his or her ship back to a safe place.  
+98,SCANNER,DENSITY SCANNER,E8 03 37 04 00,"Density Info - Players, Aliens and Ferrengi have a density of 40 each.",Beacons have a relative density of 1.
+99,DENSITY SCANNER,SCANNER,E8 03 37 04 00,Density Info - Ports under construction have a relative density of 50.,Ports open for business have a relative density of 100.
+100,DENSITY SCANNER,SCANNER,E8 03 37 04 00,"Density info - Regular Ferrengi ships have a density of 40, but the large,",well equipped Ferrengi ships are 100.
+101,DENSITY SCANNER,SCANNER,E8 03 37 04 00,"Density Info - Fighters have a density of 5 each, Mines are 10 each.",All planets have a relative density of 500.
+102,TAX,PIRATE,C8 00 00 03 00,The Feds won't take dirty money.  They never tax a pirate.,
+103,ROB,STEAL,D0 07 36 06 00,"If you've ever been caught tryin' to take stuff from a port, you'd best not",go there again.  You might even get busted just trading like normal folks.
+104,NAME,NAMES,05 00 42 08 00,Name?  My name is Shadow.  ,
+105,ALIENS,CORBOMITE,34 08 42 07 00,The good aliens that come into our galaxy seldom have many corbomites on 'em,It's the bad ones that carry enough devices to blow you into the next sector.
+106,TRADING,PORTS,E8 03 42 06 00,Have you noticed the prices at the ports are different depending on what day,of the week it is?  Wednesdays are the best (in the year 2002).
+107,SCOUT,SCANNER,58 02 42 04 00,"Successful traders develop a system.  When just starting out, many people","get a Scout Marauder, a density scanner and single step everywhere."
+108,FIGHTERS,DEFENSES,B8 0B 36 05 00,"Keep fighters on planets with Combat Control Computers.  If you do this,",the offensive fighters have 2 to 1 combat odds and defensive have 3 to 1.
+109,ALIENS,FERRENGI,F4 01 9A 05 00,The Library has some good information about the ships that the Ferrengi and,the aliens are using in this area of the universe.
+110,LIBRARY,,D0 07 9A 05 00,Haven't you been to the Library?  What's the world coming to!!!,"In the StarDock, look for the Sign of the Plus."
+111,QUASAR,Q-CANNON,F4 01 9A 04 00,The new Level 5 Citadels can sure improve your defenses.  That Sentinal,can do a whale of a job defending the whole sector!
+112,MOTHS,CITADEL,EE 02 9A 03 00,"The best defense against moths is the Level 5 Citadel, the Planetary",Sentinel.  Set the Atmospheric level to a small % to kill them off.
+113, , ,00 00 20 00 00, , 
+114, , ,00 00 20 00 00, , 
+115, , ,00 00 20 00 00, , 
+116, , ,00 00 20 00 00, , 
+117, , ,00 00 20 00 00, , 
+118, , ,00 00 20 00 00, , 
+119, , ,00 00 20 00 00, , 
+120, , ,00 00 20 00 00, , 
+121, , ,00 00 20 00 00, , 
+122, , ,00 00 20 00 00, , 
+123, , ,00 00 20 00 00, , 
+124, , ,00 00 20 00 00, , 
+125, , ,00 00 20 00 00, , 
+126, , ,00 00 20 00 00, , 
+127, , ,00 00 20 00 00, , 
+128, , ,00 00 20 00 00, , 
+129, , ,00 00 20 00 00, , 
+130, , ,00 00 20 00 00, , 
+131, , ,00 00 20 00 00, , 
+132, , ,00 00 20 00 00, , 
+133, , ,00 00 20 00 00, , 
+134, , ,00 00 20 00 00, , 
+135, , ,00 00 20 00 00, , 
+136, , ,00 00 20 00 00, , 
+137, , ,00 00 20 00 00, , 
+138, , ,00 00 20 00 00, , 
+139, , ,00 00 20 00 00, , 
+140, , ,00 00 20 00 00, , 
+141, , ,00 00 20 00 00, , 
+142, , ,00 00 20 00 00, , 
+143, , ,00 00 20 00 00, , 
+144, , ,00 00 20 00 00, , 
+145, , ,00 00 20 00 00, , 
+146, , ,00 00 20 00 00, , 
+147, , ,00 00 20 00 00, , 
+148, , ,00 00 20 00 00, , 
+149, , ,00 00 20 00 00, , 
+150, , ,00 00 20 00 00, , 
+151, , ,00 00 20 00 00, , 
+152, , ,00 00 20 00 00, , 
+153, , ,00 00 20 00 00, , 
+154, , ,00 00 20 00 00, , 
+155, , ,00 00 20 00 00, , 
+156, , ,00 00 20 00 00, , 
+157, , ,00 00 20 00 00, , 
+158, , ,00 00 20 00 00, , 
+159, , ,00 00 20 00 00, , 
+160, , ,00 00 20 00 00, , 
+161, , ,00 00 20 00 00, , 
+162, , ,00 00 20 00 00, , 
+163, , ,00 00 20 00 00, , 
+164, , ,00 00 20 00 00, , 
+165, , ,00 00 20 00 00, , 
+166, , ,00 00 20 00 00, , 
+167, , ,00 00 20 00 00, , 
+168, , ,00 00 20 00 00, , 
+169, , ,00 00 20 00 00, , 
+170, , ,00 00 20 00 00, , 
+171, , ,00 00 20 00 00, , 
+172, , ,00 00 20 00 00, , 
+173, , ,00 00 20 00 00, , 
+174, , ,00 00 20 00 00, , 
+175, , ,00 00 20 00 00, , 
+176, , ,00 00 20 00 00, , 
+177, , ,00 00 20 00 00, , 
+178, , ,00 00 20 00 00, , 
+179, , ,00 00 20 00 00, , 
+180, , ,00 00 20 00 00, , 
+181, , ,00 00 20 00 00, , 
+182, , ,00 00 20 00 00, , 
+183, , ,00 00 20 00 00, , 
+184, , ,00 00 20 00 00, , 
+185, , ,00 00 20 00 00, , 
+186, , ,00 00 20 00 00, , 
+187, , ,00 00 20 00 00, , 
+188, , ,00 00 20 00 00, , 
+189, , ,00 00 20 00 00, , 
+190, , ,00 00 20 00 00, , 
+191, , ,00 00 20 00 00, , 
+192, , ,00 00 20 00 00, , 
+193, , ,00 00 20 00 00, , 
+194, , ,00 00 20 00 00, , 
+195, , ,00 00 20 00 00, , 
+196, , ,00 00 20 00 00, , 
+197, , ,00 00 20 00 00, , 
+198, , ,00 00 20 00 00, , 
+199, , ,00 00 20 00 00, , 
+200, , ,00 00 20 00 00, , 
