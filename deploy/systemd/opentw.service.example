@@ -1,0 +1,29 @@
+[Unit]
+Description=OpenTW Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opentw
+Group=opentw
+WorkingDirectory=/opt/opentw/current
+Environment=OPENTW_STATE_DIR=/var/lib/opentw
+# Optional TLS for the public administration listener:
+# Environment=OPENTW_ADMIN_CERT_PATH=/etc/opentw/tls/admin.pfx
+# Environment=OPENTW_ADMIN_CERT_PASSWORD=replace-with-secret
+# For PEM instead of PKCS#12, omit the password and set:
+# Environment=OPENTW_ADMIN_KEY_PATH=/etc/opentw/tls/admin.key
+ExecStart=/opt/opentw/current/deploy/linux/start-opentw.sh
+Restart=on-failure
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=600
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/opentw
+
+[Install]
+WantedBy=multi-user.target

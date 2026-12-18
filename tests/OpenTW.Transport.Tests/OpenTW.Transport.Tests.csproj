@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/OpenTW.Core/OpenTW.Core.csproj" />
+    <ProjectReference Include="../../src/OpenTW.Protocol/OpenTW.Protocol.csproj" />
+    <Compile Include="../../src/OpenTW.Server/ClientOutputQueue.cs" Link="ClientOutputQueue.cs" />
+    <Compile Include="../../src/OpenTW.Server/ClientInputQueue.cs" Link="ClientInputQueue.cs" />
+    <Compile Include="../../src/OpenTW.Server/CrawlerSessionTrace.cs" Link="CrawlerSessionTrace.cs" />
+  </ItemGroup>
+</Project>

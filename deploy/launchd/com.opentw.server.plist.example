@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.opentw.server</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/lib/opentw/current/server/OpenTW.Server</string>
+    <string>--port</string>
+    <string>2002</string>
+    <string>--health-port</string>
+    <string>2003</string>
+    <string>--admin-port</string>
+    <string>2004</string>
+    <string>--state-file</string>
+    <string>/usr/local/var/opentw/state.json</string>
+    <string>--max-sessions</string>
+    <string>1000</string>
+  </array>
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+  <key>StandardOutPath</key>
+  <string>/usr/local/var/log/opentw/server.log</string>
+  <key>StandardErrorPath</key>
+  <string>/usr/local/var/log/opentw/server-error.log</string>
+</dict>
+</plist>

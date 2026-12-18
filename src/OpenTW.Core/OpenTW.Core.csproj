@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets/CinePlex/*.ans"
+                      LogicalName="OpenTW.Core.Assets.CinePlex.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/Opening/*.ANS"
+                      LogicalName="OpenTW.Core.Assets.Opening.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/Libram/*.ANS"
+                      LogicalName="OpenTW.Core.Assets.Libram.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/Planets/*.ans"
+                      LogicalName="OpenTW.Core.Assets.Planets.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/Help/*.txt"
+                      LogicalName="OpenTW.Core.Assets.Help.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/Help/twgs-menus.json" Condition="Exists('Assets/Help/twgs-menus.json')"
+                      LogicalName="OpenTW.Core.Assets.Help.twgs-menus.json" />
+    <EmbeddedResource Include="Assets/Oaths/*.DAT"
+                      LogicalName="OpenTW.Core.Assets.Oaths.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/Trader/trader-text.csv" Condition="Exists('Assets/Trader/trader-text.csv')"
+                      LogicalName="OpenTW.Core.Assets.Trader.trader-text.csv" />
+  </ItemGroup>
+
+</Project>

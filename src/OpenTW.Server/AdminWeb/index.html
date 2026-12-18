@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenTW Admin</title>
+  <link rel="stylesheet" href="styles.css?v=20261214">
+</head>
+<body class="auth-pending">
+  <section class="auth-screen" id="authScreen" aria-labelledby="loginTitle">
+    <div class="auth-panel">
+      <div class="auth-brand">
+        <strong>OpenTW</strong>
+        <span>Administration</span>
+      </div>
+      <form class="login-form" id="loginForm">
+        <div class="login-heading">
+          <h1 id="loginTitle">Administrator sign in</h1>
+          <p>Enter your OpenTW server credentials.</p>
+        </div>
+        <label>
+          <span>Login</span>
+          <input id="loginUserName" name="username" type="text" value="admin" autocomplete="username" autofocus required>
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
+        <button class="primary full-width login-submit" id="loginButton" type="submit">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-stack">
+        <strong>OpenTW</strong>
+        <span class="brand-subtitle">Administration</span>
+      </div>
+      <nav class="primary-navigation" aria-label="Administration">
+        <button class="primary-nav-item active" data-console-route="dashboard" type="button"><span aria-hidden="true">▦</span>Dashboard</button>
+        <button class="primary-nav-item" data-console-route="games" type="button"><span aria-hidden="true">◈</span>Games <span class="nav-count" id="gameCount">0</span></button>
+        <div class="sidebar-games">
+          <nav id="gameList" class="game-list" aria-label="Games"></nav>
+          <button class="sidebar-create" id="createGameButton" type="button"><span aria-hidden="true">+</span>New game</button>
+        </div>
+        <button class="primary-nav-item" data-console-route="system" id="systemNavigation" type="button"><span aria-hidden="true">⚙</span>Settings</button>
+      </nav>
+      <div class="sidebar-scope" id="sidebarScope">System admin · all games</div>
+      <div class="sidebar-account">
+        <span>Signed in as <strong class="account-name">admin</strong></span>
+        <button class="sidebar-signout" id="signOutMobileButton" type="button">Sign out</button>
+      </div>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span id="connectionStatus">Connecting</span>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <button class="icon-button mobile-only" id="menuButton" type="button" title="Toggle games" aria-label="Toggle games">☰</button>
+        <div class="title-block">
+          <h1 id="gameTitle">Dashboard</h1>
+          <span id="gameMeta">Server overview</span>
+          <button class="scheduled-rebang-link" id="scheduledRebangButton" type="button" hidden>
+            <strong>Scheduled rebang</strong>
+            <span id="scheduledRebangTime"></span>
+          </button>
+        </div>
+        <div class="account-control">
+          <span>Signed in as <strong class="account-name">admin</strong></span>
+          <button class="secondary" id="signOutButton" type="button">Sign out</button>
+        </div>
+        <button class="secondary" id="refreshButton" type="button" title="Refresh game list">
+          <span aria-hidden="true">↻</span>
+          Refresh
+        </button>
+      </header>
+
+      <section id="dashboardPage" class="console-page" aria-label="Server overview">
+        <div class="page-heading"><div><span class="eyebrow">Overview</span><h2 id="dashboardServerName">OpenTW</h2><p id="dashboardWelcome">Your games, players and operations at a glance.</p></div><span class="badge">Live server view</span></div>
+        <div class="overview-grid">
+          <article class="overview-card"><span>Game slots</span><strong id="dashboardGames">0</strong><small id="dashboardScope">All games on this server</small></article>
+          <button class="overview-card online-card" id="onlinePlayersButton" type="button" data-console-route="live"><span>Players online</span><strong id="dashboardPlayers">0</strong><small>Watch live games and sessions →</small></button>
+          <article class="overview-card"><span>Active operations</span><strong id="dashboardJobs">0</strong><small>Queued or running lifecycle jobs</small></article>
+          <article class="overview-card"><span>Needs attention</span><strong id="dashboardAttention">0</strong><small>Failed operations in recent history</small></article>
+        </div>
+        <section class="console-panel"><div class="section-title"><div><h2>Game overview</h2><span>Select a game to configure it or run an operation.</span></div><button class="secondary" data-console-route="games" type="button">View games</button></div><div id="dashboardGameList" class="dashboard-games"></div></section>
+        <section class="console-panel ranking-overview-panel" aria-labelledby="rankingOverviewTitle">
+          <div class="section-title">
+            <div>
+              <h2 id="rankingOverviewTitle">Game rankings</h2>
+              <span>Quick standings for open games with registered players. Updates automatically.</span>
+            </div>
+            <span id="dashboardRankingsStatus" class="ranking-refresh-status" role="status">Loading…</span>
+          </div>
+          <p class="ranking-definition">Credits include cash, bank balances and owned planetary treasuries. Fighters and colonists include ships, planets and deployed sector fighters. Corporation totals include all member totals plus assets owned directly by the corporation.</p>
+          <div id="dashboardRankings" class="game-rankings empty-state">No open games with registered players.</div>
+        </section>
+        <section class="console-panel"><div class="section-title"><div><h2>Recent operations</h2><span>Only operations for games you can administer are shown.</span></div></div><div id="dashboardOperationList" class="admin-data-list"></div></section>
+      </section>
+
+      <section id="livePage" class="console-page" hidden aria-label="Live games">
+        <div class="page-heading"><div><span class="eyebrow">Mission control</span><h2>Live games</h2><p>Online players and the five latest journal events in each game. Select a player to watch their session.</p></div><button class="secondary" data-console-route="dashboard" type="button">← Dashboard</button></div>
+        <div class="live-view-toolbar"><span id="liveViewStatus" role="status">Connecting…</span><span>Read-only observation · your accessible games only</span></div>
+        <div id="liveGameList" class="live-game-list"></div>
+      </section>
+
+      <section id="gamesPage" class="console-page" hidden aria-label="Game slots">
+        <div class="page-heading"><div><span class="eyebrow">Games</span><h2>Your game slots</h2><p>Choose a game to open Essentials, Universe, Economy, Combat and more.</p></div><button class="primary" id="galleryCreateButton" type="button">+ New game</button></div>
+        <div id="gameGallery" class="game-gallery"></div>
+      </section>
+
+      <section id="systemPage" class="console-page" hidden aria-label="Server settings">
+        <div class="page-heading"><div><span class="eyebrow">System administration</span><h2>Server settings</h2><p>Server identity and web access. Individual game rules live under Games.</p></div></div>
+        <section id="systemUpgradeNotice" class="console-panel system-upgrade-notice" hidden role="status">
+          <div class="upgrade-symbol" aria-hidden="true">↻</div>
+          <div><h2>Restart OpenTW to activate server settings</h2><p>This browser UI has updated, but the running OpenTW process is still using the previous administration API. Restart the OpenTW server once to activate server settings, role-aware accounts and access management. Game administration remains available.</p></div>
+        </section>
+        <div id="systemSettingsContent">
+        <div class="system-tabs" role="tablist" aria-label="Server settings sections"><button class="active" id="generalSettingsTab" type="button" role="tab" aria-selected="true">General</button><button id="accountSettingsTab" type="button" role="tab" aria-selected="false">Accounts</button></div>
+        <div id="generalSettingsPanel">
+          <form id="serverSettingsForm" class="console-panel">
+            <div class="section-title"><div><h2>Server identity</h2><span>Shown in this administration console. Changes apply immediately.</span></div><span class="badge">Live</span></div>
+            <div class="form-grid two-column"><label><span>Server name</span><input id="serverName" maxlength="80" required></label><label><span>Server admin</span><input id="serverAdmin" maxlength="100" required></label><label><span>Admin contact <small>Optional email or contact address</small></span><input id="serverAdminContact" maxlength="200"></label><label class="toggle-label"><span>Show names in public online list <small>Disable to report only the number of connected players.</small></span><input id="publicOnlineNamesVisible" type="checkbox"><span class="toggle" aria-hidden="true"></span></label></div>
+            <div class="inline-actions"><button class="primary" id="saveServerSettings" type="submit">Save server settings</button><button class="secondary" id="reloadServerSettingsButton" type="button">Reload saved</button><span id="serverSettingsStatus" role="status"></span></div>
+          </form>
+          <form id="serverShutdownForm" class="console-panel">
+            <div class="section-title"><h2>Server shutdown</h2><span id="shutdownStatus" role="status" aria-live="polite">No shutdown pending</span></div>
+            <div class="form-grid two-column">
+              <label><span>Warning delay</span><select id="shutdownDelayMinutes"><option value="0">Immediate</option><option value="1" selected>1 minute</option><option value="2">2 minutes</option><option value="3">3 minutes</option><option value="4">4 minutes</option><option value="5">5 minutes</option></select></label>
+              <label><span>Announcement (optional)</span><textarea id="shutdownMessage" maxlength="1000" rows="2"></textarea></label>
+            </div>
+            <div class="inline-actions"><button id="scheduleShutdown" class="danger" type="submit">Shut down server</button><button id="abortShutdown" class="secondary" type="button" disabled>Abort shutdown</button><button id="shutdownNow" class="danger" type="button" disabled>Shut down now</button></div>
+          </form>
+          <section class="console-panel"><div class="section-title"><div><h2>Runtime &amp; access</h2><span>Read-only startup configuration. Network changes require a server restart.</span></div></div><dl id="serverRuntime" class="runtime-grid"></dl><p class="settings-note">Web accounts are separate from in-game trader accounts. Keep the admin endpoint private; use a trusted HTTPS proxy for remote access.</p></section>
+        </div>
+        <div id="accountSettingsPanel" hidden>
+          <section class="console-panel"><div class="section-title"><div><h2>Web accounts</h2><span>Assign the smallest access level each operator needs.</span></div><button class="primary" id="addAccountButton" type="button">+ Add account</button></div><div id="accountList" class="account-list"></div></section>
+          <section class="role-guide" aria-label="Access levels"><article><h3>Game admin</h3><p>Edit, rebang, start over, import and export assigned games only. Cannot create slots or manage accounts.</p></article><article><h3>Server admin</h3><p>Manage every game and create new slots. Cannot change server identity or web accounts.</p></article><article><h3>System admin</h3><p>All game permissions, server settings and web accounts. At least one enabled System admin is required.</p></article></section>
+        </div>
+        </div>
+      </section>
+
+      <div id="gameWorkspace" hidden>
+      <div class="tabs" role="tablist" aria-label="Game administration views">
+        <button class="tab active" data-tab="overview" type="button" role="tab">Overview</button>
+        <button class="tab" data-tab="live-editor" type="button" role="tab">Live editor</button>
+        <button class="tab" data-tab="settings" type="button" role="tab">Configuration</button>
+        <button class="tab" data-tab="operations" type="button" role="tab">Operations</button>
+        <button class="tab" data-tab="activity" type="button" role="tab">Activity</button>
+        <button class="tab" data-tab="packages" type="button" role="tab">Import / Export</button>
+      </div>
+
+      <div class="content-view active" data-view="overview">
+        <section class="overview-grid" aria-label="Selected game status">
+          <article class="overview-card">
+            <span>Configuration</span>
+            <strong id="overviewRevision">Revision 1</strong>
+            <small id="overviewPersistence">Durable</small>
+          </article>
+          <article class="overview-card">
+            <span>Universe</span>
+            <strong id="overviewUniverse">—</strong>
+            <small id="overviewPlan">Current universe</small>
+          </article>
+          <article class="overview-card">
+            <span>Sessions</span>
+            <strong id="overviewSessions">0 online</strong>
+            <small>Live target-game connections</small>
+          </article>
+          <article class="overview-card">
+            <span>Next EXTERN</span>
+            <strong id="overviewExtern">—</strong>
+            <small>Server local time</small>
+          </article>
+        </section>
+        <section class="form-section selected-game-rankings" aria-labelledby="selectedRankingsTitle">
+          <div class="section-title"><div><h2 id="selectedRankingsTitle">Players &amp; corporations</h2><span id="selectedRankingsStatus" role="status">Live standings for this game</span></div><button id="refreshSelectedRankings" class="secondary" type="button">Refresh standings</button></div>
+          <div class="live-toolbar">
+            <label><span class="sr-only">Ranking type</span><select id="selectedRankingKind"><option value="players">Players</option><option value="corporations">Corporations</option></select></label>
+            <label class="live-search"><span class="sr-only">Find player or corporation</span><input id="selectedRankingSearch" type="search" placeholder="Find player or corporation…"></label>
+            <label><span class="sr-only">Rows to display</span><select id="selectedRankingLimit"><option value="10">Top 10</option><option value="25">Top 25</option><option value="0">All</option></select></label>
+          </div>
+          <div id="selectedGameRankings" class="live-table-scroll empty-state">Select a game to view its standings.</div>
+          <p class="settings-note">Total credits include carried credits, bank deposits and personally owned planet treasuries. Total fighters include every owned ship, personal planet and personal sector deployment. Corporation totals include shared assets once. Grid counts distinct sectors with personal or corporation fighters; a corporation's grid is a union, not a sum of its members' grids.</p>
+        </section>
+        <section class="form-section">
+          <div class="section-title">
+            <div><h2>Game opening</h2><span id="overviewOpeningSummary" role="status">Choose when players may enter this game.</span></div>
+            <button class="primary" id="overviewOpenGameButton" type="button">Open game…</button>
+          </div>
+          <p id="overviewTruceSummary" class="settings-note"></p>
+          <p class="settings-note">A rebang leaves the game closed. Open it immediately or schedule a date and time, with or without truce.</p>
+        </section>
+        <section class="form-section">
+          <div class="section-title">
+            <div><h2>Live sessions</h2><span>Updates automatically as traders connect, enter, leave, or disconnect.</span></div>
+            <button class="secondary" id="overviewOpenOperations" type="button">Open operations</button>
+          </div>
+          <div id="sessionList" class="admin-data-list empty-state">No active sessions for this game.</div>
+        </section>
+        <section class="form-section">
+          <div class="section-title"><div><h2>Recent operations</h2><span>Persisted across browser and server restarts.</span></div></div>
+          <div id="overviewOperationList" class="admin-data-list empty-state">No operations yet.</div>
+        </section>
+      </div>
+
+      <section class="content-view" data-view="live-editor" aria-labelledby="liveEditorTitle">
+        <div class="section-title"><div><h2 id="liveEditorTitle">Live game editor</h2><span>Inspect and repair running game records. Changes apply immediately, without a rebang.</span></div><span class="badge">Admin only · audited</span></div>
+        <nav id="liveRecordKinds" class="ranking-metric-tabs live-kind-tabs" aria-label="Live record types">
+          <button type="button" data-live-kind="sectors" class="active" aria-pressed="true">Sectors</button><button type="button" data-live-kind="planets" aria-pressed="false">Planets</button><button type="button" data-live-kind="ports" aria-pressed="false">Ports</button><button type="button" data-live-kind="players" aria-pressed="false">Players</button><button type="button" data-live-kind="ships" aria-pressed="false">Ships</button>
+        </nav>
+        <div class="live-editor-workspace">
+          <aside class="live-record-browser" aria-label="Find a live record">
+            <label><span>Find a record</span><input id="liveRecordSearch" type="search" placeholder="Name, ID or sector…" maxlength="100"></label>
+            <p id="liveRecordListStatus" role="status"></p>
+            <div id="liveRecordList" class="live-record-list"></div>
+            <div class="live-pagination"><button id="liveRecordPrevious" class="secondary" type="button">Previous</button><button id="liveRecordNext" class="secondary" type="button">Next</button></div>
+          </aside>
+          <div class="live-record-detail">
+            <div class="section-title"><div><h3 id="liveRecordTitle">Select a record</h3><span id="liveRecordStatus" role="status">Your edits stay in this browser until reviewed and saved.</span></div><button id="liveRecordReload" class="secondary" type="button" disabled>Reload record</button></div>
+            <p id="liveRecordError" class="live-error" role="alert" hidden></p>
+            <form id="liveRecordForm">
+              <label class="advanced-switch"><input id="liveRecordAdvanced" type="checkbox"><span>Show advanced fields</span></label>
+              <div id="liveRecordFields" class="empty-state">Choose Sectors, Planets, Ports, Players or Ships, then select a record.</div>
+              <div class="live-editor-actions"><span id="liveRecordDraftStatus" role="status">No changes</span><button id="liveRecordReview" type="submit" class="primary" disabled>Review live changes…</button></div>
+            </form>
+            <p class="settings-note">These are live instances, not class catalogs. Names, ownership, classes, inventory and sector links are editable; record numbers are stable. Passwords can be reset but are never returned or logged. Relocation requires a safe idle state; a stale record must be reloaded before saving. All saves are audited automatically—no edit reason is required.</p>
+          </div>
+        </div>
+      </section>
+
+      <form id="settingsForm" class="content-view" data-view="settings">
+        <div class="settings-commandbar">
+          <label class="settings-search">
+            <span class="sr-only">Search settings</span>
+            <input id="settingsSearch" type="search" placeholder="Search all settings…" autocomplete="off">
+          </label>
+          <label class="advanced-switch">
+            <input id="showAdvanced" type="checkbox">
+            <span>Show advanced</span>
+          </label>
+          <div class="revision-status" aria-live="polite">
+            <span id="liveUpdateStatus"><span class="status-dot"></span> Live</span>
+            <span id="configurationRevision">Revision 1</span>
+          </div>
+        </div>
+        <div class="settings-workspace">
+          <nav id="settingsCategoryNav" class="settings-category-nav" aria-label="Settings categories"></nav>
+          <div id="settingsCategoryContent" class="settings-category-content"></div>
+        </div>
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Identity</h2>
+            <span id="onlineBadge" class="badge">0 online</span>
+          </div>
+          <div class="form-grid two-column">
+            <label>
+              <span>Game key</span>
+              <input id="gameKey" type="text" readonly>
+            </label>
+            <label>
+              <span>Game name</span>
+              <input id="gameName" type="text" maxlength="80" required>
+            </label>
+            <label class="dialog-full-width">
+              <span>Game description</span>
+              <textarea id="gameDescription" maxlength="65536" rows="5" placeholder="Optional public description shown from the server menu"></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <div>
+              <h2>Game Capacity</h2>
+              <span>Applied immediately; existing traders, ships, and planets are preserved</span>
+            </div>
+          </div>
+          <div class="form-grid two-column capacity-primary-controls">
+            <label>
+              <span>Maximum users</span>
+              <input id="maximumUsers" type="number" min="1" max="2147483647" required>
+            </label>
+            <label>
+              <span>Maximum planets per sector</span>
+              <input id="maximumPlanetsPerSector" type="number" min="1" max="100" required>
+            </label>
+            <label class="toggle-label">
+              <span>Allow buyouts</span>
+              <input id="allowBuyouts" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div id="buyoutCapacityLimits" class="capacity-limit-mode" hidden>
+            <h3>Traditional Buyout Limits</h3>
+            <div class="form-grid two-column">
+              <label>
+                <span>Maximum ships</span>
+                <input id="maximumShips" type="number" min="1" max="2147483647" required>
+              </label>
+              <label>
+                <span>Maximum planets</span>
+                <input id="maximumPlanets" type="number" min="0" max="2147483647" required>
+              </label>
+            </div>
+          </div>
+          <div id="ownerCapacityLimits" class="capacity-limit-mode">
+            <h3>Corporation Limits</h3>
+            <div class="form-grid two-column">
+              <label>
+                <span>Max ships / corp</span>
+                <input id="maximumShipsPerCorporation" type="number" min="1" max="2147483647" required>
+              </label>
+              <label>
+                <span>Max planets / corp</span>
+                <input id="maximumPlanetsPerCorporation" type="number" min="1" max="2147483647" required>
+              </label>
+            </div>
+            <h3>User Limits</h3>
+            <div class="form-grid two-column">
+              <label>
+                <span>Max ships / user</span>
+                <input id="maximumShipsPerUser" type="number" min="1" max="2147483647" required>
+              </label>
+              <label>
+                <span>Max planets / user</span>
+                <input id="maximumPlanetsPerUser" type="number" min="1" max="2147483647" required>
+              </label>
+            </div>
+          </div>
+          <p class="settings-note">If a limit is lowered below current usage, OpenTW keeps every existing record and pauses new allocations until usage falls below the active limit. Buyouts use the traditional shared ship and planet registries; otherwise corporate and personal assets are limited independently.</p>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <div><h2>Opening &amp; Truce</h2><span id="gameOpeningSummary" role="status">Choose when players may enter this game.</span></div>
+            <button id="openGameButton" class="primary" type="button">Open game…</button>
+          </div>
+          <p class="settings-note">After a bang, the game stays closed until you explicitly open it. Open immediately or schedule a date and time, with an optional truce lasting hours or days.</p>
+          <p id="gameTruceSummary" class="settings-note"></p>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <div>
+              <h2>Daily Access</h2>
+              <span>Server local time, up to 10 mode changes</span>
+            </div>
+            <button id="addAccessInterval" class="secondary" type="button" title="Add access interval">
+              <span aria-hidden="true">+</span>Add interval
+            </button>
+          </div>
+          <div class="access-schedule-header" aria-hidden="true">
+            <span>Starts</span>
+            <span>Mode</span>
+            <span></span>
+          </div>
+          <div id="accessSchedule" class="access-schedule"></div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Big Bang Topology</h2>
+            <span>Applied on rebang</span>
+          </div>
+          <div class="form-grid four-column">
+            <label>
+              <span>Sectors</span>
+              <input id="sectorCount" type="number" min="12" max="1000000" required>
+            </label>
+            <label>
+              <span>Protected FedSpace sectors</span>
+              <input id="protectedFedSpaceSectorCount" type="number" min="10" max="999997" required>
+            </label>
+            <label>
+              <span>Class 9 ports <small>0 = automatic</small></span>
+              <input id="classNinePortCount" type="number" min="0" max="999988" required>
+            </label>
+            <label>
+              <span>Special port firepower <small>0 = invincible</small></span>
+              <input id="specialPortFirepowerPercent" type="number" min="0" max="1000" required>
+            </label>
+            <label class="toggle-label" title="On creation or rebang, Terra's sixth exit leads to the primary StarDock instead of sector 7. Return via StarDock → 10 → 2 → 1.">
+              <span>Stardock adjacent to Terra</span>
+              <input id="stardockAdjacentToTerra" type="checkbox" aria-describedby="stardockAdjacentToTerraHelp">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label>
+              <span>Max course length</span>
+              <input id="maximumCourseLength" type="number" min="0" max="255" required>
+            </label>
+            <label>
+              <span>Port density (%)</span>
+              <input id="portPercent" type="number" min="0" max="100" required>
+            </label>
+            <label>
+              <span>Initial ports (%)</span>
+              <input id="initialPortPopulationPercent" type="number" min="0" max="100" required>
+            </label>
+            <label>
+              <span>Planet density (%)</span>
+              <input id="planetPercent" type="number" min="0" max="100" required>
+            </label>
+            <label>
+              <span>Two-way lanes (%)</span>
+              <input id="twoWayWarpDensityPercent" type="number" min="0" max="200" required>
+            </label>
+            <label>
+              <span>One-way lanes (%)</span>
+              <input id="oneWayWarpDensityPercent" type="number" min="0" max="100" required>
+            </label>
+          </div>
+          <p id="stardockAdjacentToTerraHelp" class="settings-note">When enabled, Terra's exits are 2–6 and the primary StarDock. Return via StarDock → 10 → 2 → 1. Sector 7 remains reachable from 2 and 8 and keeps all its outbound warps. Applied on creation or rebang.</p>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Bubbles</h2>
+            <span>Legacy-compatible Big Bang topology</span>
+          </div>
+          <div class="form-grid four-column">
+            <label>
+              <span>Bubble count</span>
+              <input id="bubbleCount" type="number" min="0" max="100" required>
+            </label>
+            <label>
+              <span>Minimum size</span>
+              <input id="minimumBubbleSize" type="number" min="1" max="1000000" required>
+            </label>
+            <label>
+              <span>Maximum size</span>
+              <input id="maximumBubbleSize" type="number" min="1" max="1000000" required>
+            </label>
+            <label>
+              <span>Ferrengal in bubble</span>
+              <select id="ferrengalPlacement">
+                <option value="Maybe">Maybe</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </label>
+            <label>
+              <span>Minimum links</span>
+              <input id="minimumBubbleLinks" type="number" min="1" max="100" required>
+            </label>
+            <label>
+              <span>Maximum links</span>
+              <input id="maximumBubbleLinks" type="number" min="1" max="100" required>
+            </label>
+            <label>
+              <span>Minimum tunnel depth</span>
+              <input id="minimumLinkTunnelDepth" type="number" min="0" max="100" required>
+            </label>
+            <label>
+              <span>Maximum tunnel depth</span>
+              <input id="maximumLinkTunnelDepth" type="number" min="0" max="100" required>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Gameplay</h2>
+            <span>Stored per game</span>
+          </div>
+          <div class="form-grid four-column">
+            <label class="compatibility-hidden"><span>Legacy content variant</span><input id="variant" type="hidden" value="Gold"></label>
+            <label>
+              <span>Turns per day</span>
+              <input id="turnsPerDay" type="number" min="1" max="1000000" required>
+            </label>
+            <label>
+              <span>Accumulation days</span>
+              <input id="turnAccumulationDays" type="number" min="0" max="30" required>
+            </label>
+            <label class="toggle-label">
+              <span>Unlimited turns</span>
+              <input id="unlimitedTurns" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label">
+              <span>Closed game</span>
+              <input id="closedGame" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label">
+              <span>Show who's online</span>
+              <input id="showWhosOnline" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label" title="Hide the special S StarDock destination so players must discover or assign its sector.">
+              <span>Hidden StarDock</span>
+              <input id="hiddenStardock" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="full-width advanced-startup-announcement">
+              <span>Startup announcement</span>
+              <textarea id="startupAnnouncement" maxlength="262144" rows="8" spellcheck="false" placeholder="Optional announcement shown from the selected-game menu"></textarea>
+            </label>
+            <label class="toggle-label">
+              <span>Startup announcement contains ANSI</span>
+              <input id="startupAnnouncementIsAnsi" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label>
+              <span>Alien ship depreciation (%)</span>
+              <input id="alienShipDepreciationPercent" type="number" min="0" max="200" required>
+            </label>
+            <label class="toggle-label">
+              <span>Filter mature content</span>
+              <input id="filterMatureContent" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="compatibility-hidden"><span>Legacy MBBS combat flag</span><input id="mbbsCombatPenaltiesEnabled" type="checkbox"></label>
+            <label>
+              <span>Inactivity timeout (seconds)</span>
+              <input id="inactivityTimeoutSeconds" type="number" min="120" max="14400" required>
+            </label>
+            <label class="toggle-label">
+              <span>Interactive sub-prompts</span>
+              <input id="interactiveSubPromptsEnabled" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label">
+              <span>Allow aliases</span>
+              <input id="allowAliases" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label">
+              <span>Sleep aliens while empty</span>
+              <input id="alienSleepWhenNoPlayers" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label">
+              <span>Classic internal aliens</span>
+              <input id="internalAliensEnabled" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label">
+              <span>Classic internal Ferrengi</span>
+              <input id="internalFerrengiEnabled" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="advanced-high-score-update">
+              <span>High-score update</span>
+              <select id="highScoreUpdateMode">
+                <option value="OnDemand">On demand</option>
+                <option value="AtExtern">At EXTERN</option>
+                <option value="Hourly">Hourly</option>
+                <option value="HalfDaily">Half-daily</option>
+              </select>
+            </label>
+            <label class="advanced-high-score-display">
+              <span>High-score display</span>
+              <select id="highScoreDisplayType">
+                <option value="Values">Values</option>
+                <option value="Titles">Titles</option>
+              </select>
+            </label>
+            <label>
+              <span>Rankings update</span>
+              <select id="rankingsUpdateMode">
+                <option value="OnDemand">On demand</option>
+                <option value="AtExtern">At EXTERN</option>
+                <option value="Hourly">Hourly</option>
+                <option value="HalfDaily">Half-daily</option>
+              </select>
+            </label>
+            <label>
+              <span>Rankings display</span>
+              <select id="rankingsDisplayType">
+                <option value="ValuesAndTitles">Values and titles</option>
+                <option value="Titles">Titles</option>
+              </select>
+            </label>
+            <label>
+              <span>Entry-log blackout</span>
+              <select id="entryLogBlackout">
+                <option value="None">None</option>
+                <option value="OneMinute">1 minute</option>
+                <option value="OneHour">1 hour</option>
+                <option value="NoLog">No log</option>
+              </select>
+            </label>
+            <label>
+              <span>Game-log blackout</span>
+              <select id="gameLogBlackout">
+                <option value="None">None</option>
+                <option value="OneMinute">1 minute</option>
+                <option value="OneHour">1 hour</option>
+                <option value="NoLog">No log</option>
+              </select>
+            </label>
+            <label>
+              <span>Tri-Cron initial champion</span>
+              <input id="triCronInitialChampionName" type="text" maxlength="45" required>
+            </label>
+            <label>
+              <span>Tri-Cron initial high score</span>
+              <input id="triCronInitialHighScore" type="number" min="1" max="9990" required>
+            </label>
+            <label>
+              <span>Tri-Cron initial jackpot</span>
+              <input id="triCronInitialJackpot" type="number" min="0" max="999999999999999" required>
+            </label>
+            <label class="toggle-label">
+              <span>Tournament mode</span>
+              <input id="tournamentMode" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label>
+              <span>Tournament entry days</span>
+              <input id="tournamentDaysToEnter" type="number" min="0" max="65535" required>
+            </label>
+            <label>
+              <span>Tournament lockout</span>
+              <select id="tournamentLockoutMode">
+                <option value="PodsAndDeaths">Pods and deaths</option>
+                <option value="DeathsOnly">Deaths only</option>
+                <option value="None">None</option>
+              </select>
+            </label>
+            <label>
+              <span>Maximum destructions</span>
+              <input id="tournamentMaximumDestroyed" type="number" min="0" max="255" required>
+            </label>
+            <label class="toggle-label">
+              <span>Death delay</span>
+              <input id="deathDelayEnabled" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label>
+              <span>Deaths allowed per day</span>
+              <input id="deathsAllowedPerDay" type="number" min="0" max="255" required>
+            </label>
+            <label>
+              <span>Underground password</span>
+              <input id="undergroundPassword" type="password" maxlength="25" autocomplete="new-password">
+            </label>
+            <label>
+              <span>Podless captures</span>
+              <select id="podlessCaptures">
+                <option value="Always">Always</option>
+                <option value="Never">Never</option>
+                <option value="Unoccupied">Unoccupied only</option>
+              </select>
+            </label>
+            <label>
+              <span>Capture failure (%)</span>
+              <input id="captureFailPercent" type="number" min="0" max="100" required>
+            </label>
+            <label class="range-field full-width">
+              <span>Crime factor <output id="crimeFactorOutput" for="crimeFactor">Balanced</output></span>
+              <input id="crimeFactor" type="range" min="0" max="100" step="1" value="50" aria-describedby="crimeFactorHelp">
+              <span class="range-scale"><span>Easy</span><span>Balanced</span><span>Hard</span></span>
+              <small id="crimeFactorHelp">Controls robbery and theft difficulty together. Balanced is the default.</small>
+            </label>
+            <label class="advanced-field">
+              <span>Rob factor (%)</span>
+              <input id="robFactorPercent" type="number" min="1" max="255" required>
+            </label>
+            <label class="advanced-field">
+              <span>Steal factor (%)</span>
+              <input id="stealFactorPercent" type="number" min="1" max="255" required>
+            </label>
+            <label class="toggle-label">
+              <span>Steal from buy ports</span>
+              <input id="stealFromBuyPorts" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="compatibility-hidden"><span>Legacy MegaRob compatibility</span><input id="allowMbbsMegaRobBug" type="checkbox"></label>
+            <label>
+              <span>Photon wave duration (seconds)</span>
+              <input id="photonWaveDurationSeconds" type="number" min="0" max="60" required>
+            </label>
+            <label class="toggle-label">
+              <span>FedSpace photons</span>
+              <input id="fedSpacePhotonsEnabled" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label">
+              <span>Photons disable players</span>
+              <input id="photonsDisablePlayers" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label">
+              <span>Multiple photons</span>
+              <input id="multiplePhotonsEnabled" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label>
+              <span>Nightly cloak failure (%)</span>
+              <input id="cloakFailPercent" type="number" min="0" max="100" required>
+            </label>
+            <label>
+              <span>Planetary trade offers (%)</span>
+              <input id="planetaryTradePercent" type="number" min="0" max="100" required>
+            </label>
+            <label>
+              <span>Port regeneration (%/day)</span>
+              <input id="portRegenerationRatePercentPerDay" type="number" min="0" max="2147483647" required>
+            </label>
+            <label>
+              <span>Max port regeneration/visit (%)</span>
+              <input id="maximumPortRegenerationPercentPerVisit" type="number" min="0" max="2147483647" required>
+            </label>
+            <label class="range-field full-width">
+              <span>Maximum port size <output id="portProductionMaximumOutput" for="portProductionMaximum">65,530</output></span>
+              <input id="portProductionMaximum" type="range" min="2000" max="512000" step="10" value="65530">
+              <span class="range-scale"><span>2,000</span><span>65K default</span><span>512,000</span></span>
+              <small>Maximum units of each commodity that each port can hold.</small>
+            </label>
+            <label>
+              <span>Port report delay (minutes)</span>
+              <input id="portReportDelayMinutes" type="number" min="0" max="1440" required>
+            </label>
+            <label>
+              <span>Player-built port MCIC mode</span>
+              <select id="playerPortMcicMode">
+                <option value="Fixed">Fixed</option>
+                <option value="Random">Random range</option>
+              </select>
+            </label>
+            <label>
+              <span>Player-port fixed buying MCIC</span>
+              <input id="playerPortFixedBuyingMcic" type="number" min="-128" max="-1" step="1" required>
+            </label>
+            <label>
+              <span>Player-port fixed selling MCIC</span>
+              <input id="playerPortFixedSellingMcic" type="number" min="1" max="127" step="1" required>
+            </label>
+            <label>
+              <span>Player-port buying MCIC minimum</span>
+              <input id="playerPortBuyingMcicMinimum" type="number" min="-128" max="-1" step="1" required>
+            </label>
+            <label>
+              <span>Player-port buying MCIC maximum</span>
+              <input id="playerPortBuyingMcicMaximum" type="number" min="-128" max="-1" step="1" required>
+            </label>
+            <label>
+              <span>Player-port selling MCIC minimum</span>
+              <input id="playerPortSellingMcicMinimum" type="number" min="1" max="127" step="1" required>
+            </label>
+            <label>
+              <span>Player-port selling MCIC maximum</span>
+              <input id="playerPortSellingMcicMaximum" type="number" min="1" max="127" step="1" required>
+            </label>
+            <label>
+              <span>Maximum Terra colonists</span>
+              <input id="maximumTerraColonists" type="number" min="10000" max="100000000" required>
+            </label>
+            <label>
+              <span>Terra regeneration mode</span>
+              <select id="terraColonistRegenerationMode">
+                <option value="PercentOfMaximum">Percent of maximum</option>
+                <option value="FixedColonistsPerDay">Fixed colonists per day</option>
+              </select>
+            </label>
+            <label>
+              <span>Terra regeneration rate</span>
+              <input id="terraColonistRegenerationRate" type="number" min="0" max="500000000" required>
+            </label>
+            <label class="toggle-label">
+              <span>New-player home planets</span>
+              <input id="newPlayerPlanetsEnabled" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label>
+              <span>Flee threshold (%)</span>
+              <input id="traderFleeThresholdPercent" type="number" min="1" max="1000" required>
+            </label>
+            <label>
+              <span>NavHaz damage</span>
+              <input id="navigationHazardDamagePerPercent" type="number" min="0" max="1000" required>
+            </label>
+            <label class="range-field full-width">
+              <span>Sector Q-cannon damage <output id="sectorQCannonDamageOutput" for="sectorQCannonDamageMultiplierPercent">100%</output></span>
+              <input id="sectorQCannonDamageMultiplierPercent" type="range" min="0" max="10000" step="1" value="100">
+              <span class="range-scale"><span>0%</span><span>100% standard</span><span>10,000%</span></span>
+            </label>
+            <label class="range-field full-width">
+              <span>Atmospheric Q-cannon damage <output id="atmosphericQCannonDamageOutput" for="atmosphericQCannonDamageMultiplierPercent">50%</output></span>
+              <input id="atmosphericQCannonDamageMultiplierPercent" type="range" min="0" max="10000" step="1" value="50">
+              <span class="range-scale"><span>0%</span><span>100% standard</span><span>10,000%</span></span>
+            </label>
+            <label>
+              <span>Fighter lock decay (minutes)</span>
+              <input id="fighterLockDecayMinutes" type="number" min="-1" max="1440" required>
+            </label>
+            <label>
+              <span>Planet shield defensive odds</span>
+              <input id="planetShieldDefensiveOdds" type="number" min="0.01" max="1000" step="0.01" required>
+              <small>Applies to planetary shields, not Q-cannons.</small>
+            </label>
+            <label>
+              <span>Planet fighter offensive odds</span>
+              <input id="planetOffensiveFighterOdds" type="number" min="0.01" max="1000" step="0.01" required>
+              <small>Combat odds for fighters launched from a planet; does not affect Q-cannons.</small>
+            </label>
+            <label>
+              <span>Planet fighter defensive odds</span>
+              <input id="planetDefensiveFighterOdds" type="number" min="0.01" max="1000" step="0.01" required>
+              <small>Defensive odds for planetary fighters; does not affect Q-cannons.</small>
+            </label>
+            <label>
+              <span>Max corporation members</span>
+              <input id="maximumCorporationMembers" type="number" min="0" max="255" required>
+            </label>
+            <label>
+              <span>Max bank credits</span>
+              <input id="maximumBankCredits" type="number" min="0" max="999999999999999" required>
+            </label>
+            <label>
+              <span>FedSpace parked-player limit</span>
+              <input id="fedSpaceShipLimit" type="number" min="0" max="255" required>
+            </label>
+            <label class="range-field full-width">
+              <span>Latency floor <output id="latencySliderOutput" for="latencySlider">50 ms</output></span>
+              <input id="latencySlider" type="range" min="0" max="250" step="1" value="50">
+              <span class="range-scale"><span>0 ms</span><span>125 ms</span><span>250 ms</span></span>
+            </label>
+            <label>
+              <span>Daily time limit (minutes, 0 = unlimited)</span>
+              <input id="timeLimitMinutesPerDay" type="number" min="0" max="1440" required>
+            </label>
+            <label>
+              <span>Minimum login charge (minutes, 0 = disabled)</span>
+              <input id="minimumLoginMinutes" type="number" min="0" max="20" required>
+            </label>
+            <label>
+              <span>Input bandwidth (bits/sec)</span>
+              <input id="inputBandwidthBitsPerSecond" type="number" min="300" max="1048576" required>
+            </label>
+            <label>
+              <span>Output bandwidth (bits/sec)</span>
+              <input id="outputBandwidthBitsPerSecond" type="number" min="300" max="1048576" required>
+            </label>
+            <label>
+              <span>Classic extern time</span>
+              <input id="externTimeLocal" type="time" required>
+            </label>
+            <label class="toggle-label">
+              <span>Mixed-corp penalty</span>
+              <input id="mixedCorporationPenaltyEnabled" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label>
+              <span>Port bust clear days</span>
+              <input id="portBustClearDays" type="number" min="1" max="255" required>
+            </label>
+            <label>
+              <span>Ferrengi regeneration (%)</span>
+              <input id="ferrengiRegenerationPercent" type="number" min="0" max="100" required>
+            </label>
+            <label class="toggle-label">
+              <span>Invincible Ferrengal</span>
+              <input id="invincibleFerrengal" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label>
+              <span>Inactive trader deletion (days)</span>
+              <input id="inactiveTraderDeletionDays" type="number" min="1" max="255" required>
+            </label>
+            <label>
+              <span>NavHaz dispersion (%)</span>
+              <input id="navigationHazardDispersionPercent" type="number" min="0" max="100" required>
+            </label>
+            <label>
+              <span>Radiation lifetime (days)</span>
+              <input id="radiationLifetimeDays" type="number" min="1" max="255" required>
+            </label>
+            <label class="range-field full-width">
+              <span>Ferrengi move chance <output id="ferrengiMovementChanceOutput" for="ferrengiMovementChanceDenominator">1 in 20</output></span>
+              <input id="ferrengiMovementChanceDenominator" type="range" min="2" max="255" step="1" value="20">
+              <span class="range-scale"><span>Frequent · 1 in 2</span><span>1 in 128</span><span>Rare · 1 in 255</span></span>
+            </label>
+            <label class="range-field full-width">
+              <span>Internal Alien move chance <output id="alienMovementChanceOutput" for="alienMovementChanceDenominator">1 in 20</output></span>
+              <input id="alienMovementChanceDenominator" type="range" min="2" max="255" step="1" value="20">
+              <span class="range-scale"><span>Frequent · 1 in 2</span><span>1 in 128</span><span>Rare · 1 in 255</span></span>
+            </label>
+            <label class="toggle-label">
+              <span>Alien grudges override FedSpace protection</span>
+              <input id="alienGrudgesOverrideFederationProtection" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-label advanced-field">
+              <span>Fighter in sector prevents IG hold for aliens</span>
+              <input id="sectorFightersPreventAlienInterdictorHold" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Delays</h2>
+            <span>Pause after completed actions</span>
+          </div>
+          <div class="action-delay-list">
+            <div class="action-delay-row">
+              <span>Ship movement</span>
+              <div class="action-delay-range">
+                <input id="moveDelaySlider" class="action-delay-slider" type="range" min="0" max="250" step="1" value="0" aria-label="Ship movement delay">
+                <output id="moveDelaySliderOutput" class="delay-output" for="moveDelaySlider">0 ms</output>
+              </div>
+            </div>
+            <div class="action-delay-list" id="actionDelayRows"></div>
+          </div>
+          <p class="settings-note">Enable Show advanced for specialized action delays.</p>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Starting Loadout</h2>
+          </div>
+          <div class="form-grid three-column">
+            <label>
+              <span>Default ship</span>
+              <select id="defaultShipCategoryNumber" aria-describedby="defaultShipHelp" required></select>
+            </label>
+            <label>
+              <span>Credits</span>
+              <input id="initialCredits" type="number" min="0" max="999999999999999" required>
+            </label>
+            <label>
+              <span>Holds</span>
+              <input id="initialHolds" type="number" min="1" max="255" required>
+            </label>
+            <label>
+              <span>Fighters</span>
+              <input id="initialFighters" type="number" min="0" max="65535" required>
+            </label>
+            <label>
+              <span>Asset dropoff deaths (0=Off)</span>
+              <input id="startupAssetDropoffDeaths" type="number" min="0" max="100" required>
+            </label>
+          </div>
+          <p class="settings-note" id="defaultShipHelp">Granted to new players and players returning after destruction. Existing ships are unchanged; no rebang is needed. Starting assets and destruction penalties still apply, limited by the selected hull. Legacy defaults retain class 1 for new players and class 2 for returning players.</p>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Stardock And Refit Prices</h2>
+          </div>
+          <div class="form-grid three-column">
+            <label><span>Base hold cost</span><input id="baseHoldCost" type="number" min="1" max="999999999999999" required></label>
+            <label><span>Fighter</span><input id="fighterUnitPrice" type="number" min="1" max="2147483647" required></label>
+            <label><span>Shield point</span><input id="shieldUnitPrice" type="number" min="1" max="2147483647" required></label>
+            <label class="toggle-label">
+              <span>Dynamic Class 0 fighter and shield prices</span>
+              <input id="useDynamicClassZeroPrices" type="checkbox">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label><span>Tavern announcement</span><input id="tavernAnnouncementPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Limpet removal</span><input id="limpetRemovalPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Ship reregistration</span><input id="shipReregistrationPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Planet transport unit</span><input id="planetTransportUnitPrice" type="number" min="0" max="4294967295" required></label>
+            <label><span>Planet transport upgrade</span><input id="planetTransportUpgradePrice" type="number" min="0" max="4294967295" required></label>
+            <label><span>Genesis torpedo</span><input id="genesisTorpedoUnitPrice" type="number" min="0" max="2147483647" required></label>
+            <label><span>Armid mine</span><input id="armidMineUnitPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Limpet mine</span><input id="limpetMineUnitPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Marker beacon</span><input id="beaconUnitPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Type I TransWarp</span><input id="type1TransWarpDrivePrice" type="number" min="0" max="2147483647" required></label>
+            <label><span>Type II TransWarp</span><input id="type2TransWarpDrivePrice" type="number" min="0" max="2147483647" required></label>
+            <label><span>TransWarp upgrade surcharge</span><input id="transWarpUpgradePrice" type="number" min="0" max="65535" required></label>
+            <label><span>Psychic probe</span><input id="psychicProbePrice" type="number" min="0" max="65535" required></label>
+            <label><span>Planet scanner</span><input id="planetScannerPrice" type="number" min="0" max="2147483647" required></label>
+            <label><span>Atomic detonator</span><input id="atomicDetonatorUnitPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Corbomite</span><input id="corbomiteUnitPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Ether probe</span><input id="etherProbeUnitPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Photon missile</span><input id="photonMissileUnitPrice" type="number" min="0" max="2147483647" required></label>
+            <label><span>Cloaking device</span><input id="cloakingDeviceUnitPrice" type="number" min="0" max="65535" required></label>
+            <label><span>Mine disruptor</span><input id="mineDisruptorUnitPrice" type="number" min="0" max="2147483647" required></label>
+            <label><span>Holographic scanner</span><input id="holographicScannerPrice" type="number" min="0" max="2147483647" required></label>
+            <label><span>Density scanner</span><input id="densityScannerPrice" type="number" min="0" max="65535" required></label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Alien Behavior</h2>
+            <span>XNOND race definitions apply live and are retained for rebang</span>
+          </div>
+          <div class="catalog-class-workspace alien-behavior-workspace">
+            <div class="catalog-class-navigation">
+              <button class="icon-button" id="alienBehaviorPrevious" type="button" aria-label="Previous alien race">←</button>
+              <label><span>Alien race</span><select id="alienBehaviorRaceSelect"></select></label>
+              <button class="icon-button" id="alienBehaviorNext" type="button" aria-label="Next alien race">→</button>
+              <small id="alienBehaviorPosition"></small>
+            </div>
+            <div id="alienBehaviorForm" class="catalog-class-form"></div>
+          </div>
+          <label class="advanced-field alien-json-editor">
+            <span>Expert XNOND runtime definitions (JSON)</span>
+            <textarea id="alienRacesJson" spellcheck="false" placeholder="[]"></textarea>
+            <small class="catalog-field-help">Advanced import and round-trip editor. The structured Alien Behavior controls above edit the same data.</small>
+          </label>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Ship Classes</h2>
+            <span>Applied live and retained for rebang</span>
+          </div>
+          <div class="catalog-editor-toolbar"><div><strong id="shipCatalogStatus">Loading ship catalog…</strong><small id="shipCatalogDetail"></small></div><button class="secondary" id="shipCatalogAction" type="button">Customize definitions</button></div>
+          <div id="shipCatalogWorkspace" class="catalog-class-workspace">
+            <div class="catalog-class-navigation">
+              <button class="icon-button" id="shipCatalogPrevious" type="button" aria-label="Previous ship class">←</button>
+              <label><span>Ship class</span><select id="shipCatalogClassSelect"></select></label>
+              <button class="icon-button" id="shipCatalogNext" type="button" aria-label="Next ship class">→</button>
+              <span id="shipCatalogPosition" class="catalog-position"></span>
+            </div>
+            <div id="shipCatalogClassForm" class="catalog-class-form"></div>
+          </div>
+          <label class="catalog-raw-editor">
+            <span>Expert: SHIPD definitions (JSON)</span>
+            <textarea id="shipClassesJson" spellcheck="false" placeholder="[]" aria-describedby="shipCatalogDetail"></textarea>
+          </label>
+        </section>
+
+        <section class="form-section">
+          <div class="section-title">
+            <h2>Planet Classes</h2>
+            <span>Applied live and retained for rebang</span>
+          </div>
+          <div class="catalog-editor-toolbar"><div><strong id="planetCatalogStatus">Loading planet catalog…</strong><small id="planetCatalogDetail"></small></div><button class="secondary" id="planetCatalogAction" type="button">Customize definitions</button></div>
+          <div id="planetCatalogWorkspace" class="catalog-class-workspace">
+            <div class="catalog-class-navigation">
+              <button class="icon-button" id="planetCatalogPrevious" type="button" aria-label="Previous planet class">←</button>
+              <label><span>Planet class</span><select id="planetCatalogClassSelect"></select></label>
+              <button class="icon-button" id="planetCatalogNext" type="button" aria-label="Next planet class">→</button>
+              <span id="planetCatalogPosition" class="catalog-position"></span>
+            </div>
+            <div id="planetCatalogClassForm" class="catalog-class-form"></div>
+          </div>
+          <label class="catalog-raw-editor">
+            <span>Expert: PLAND definitions (JSON)</span>
+            <textarea id="planetClassesJson" spellcheck="false" placeholder="[]" aria-describedby="planetCatalogDetail"></textarea>
+          </label>
+        </section>
+
+        <footer class="action-bar">
+          <span id="settingsState">No changes</span>
+          <button class="primary" id="saveSettingsButton" type="submit">Save changes</button>
+        </footer>
+      </form>
+
+      <div class="content-view" data-view="operations">
+        <section class="form-section preset-replacement">
+          <div>
+            <h2>Load a predefined configuration</h2>
+            <span>Stage a packaged configuration in this slot, review or customize it, then save live or rebang the universe.</span>
+          </div>
+          <div class="preset-picker">
+            <select id="replacementPreset" aria-label="Predefined game configuration"></select>
+            <button class="secondary" id="loadPresetButton" type="button">Load into editor</button>
+          </div>
+        </section>
+        <section class="form-section lifecycle-row">
+          <div>
+            <h2>Bathroom wall</h2>
+            <span>Erase all retained writing from the Stardock Tavern bathroom wall.</span>
+          </div>
+          <button class="danger" id="clearTavernWallButton" type="button">Erase wall</button>
+        </section>
+        <section class="form-section lifecycle-row">
+          <div>
+            <h2>Rebang game</h2>
+            <span>Generate a new universe from the settings tab.</span>
+          </div>
+          <button class="danger" id="rebangButton" type="button">Rebang</button>
+        </section>
+        <section class="form-section lifecycle-row">
+          <div>
+            <h2>Start over</h2>
+            <span>Recreate the stored universe and remove all player progress.</span>
+          </div>
+          <button class="danger" id="resetButton" type="button">Start over</button>
+        </section>
+        <section class="form-section lifecycle-row" id="removeGameSection">
+          <div>
+            <h2>Remove game slot</h2>
+            <span>Remove this game, its universe, and all player progress from the server. A verified restorable snapshot is created first.</span>
+          </div>
+          <button class="danger" id="removeGameButton" type="button">Remove game</button>
+        </section>
+        <section class="form-section">
+          <div class="section-title">
+            <div>
+              <h2>Observer eligibility</h2>
+              <span>Authorize an in-game account to choose the transient, movement-and-communications-only Observer role when it creates a character.</span>
+            </div>
+          </div>
+          <form id="observerEligibilityForm" class="form-grid two-column">
+            <label>
+              <span>Account name</span>
+              <input id="observerAccountName" type="text" maxlength="45" required>
+            </label>
+            <div class="form-actions"><button id="addObserverEligibility" type="submit">Authorize Observer</button></div>
+          </form>
+          <div id="observerEligibilityList" class="admin-data-list empty-state">No Observer accounts authorized.</div>
+        </section>
+        <section class="form-section">
+          <div class="section-title">
+            <div><h2>Operation history</h2><span>Queued, waiting, protected, generating, complete, failed, or canceled.</span></div>
+          </div>
+          <div id="operationList" class="admin-data-list empty-state">No operations yet.</div>
+        </section>
+      </div>
+
+      <div class="content-view" data-view="activity">
+        <section class="form-section">
+          <div class="section-title">
+            <div><h2>Configuration activity</h2><span>Durable actor, revision, changed-path, operation, and outcome history.</span></div>
+            <button class="secondary" id="refreshActivityButton" type="button">Refresh activity</button>
+          </div>
+          <div id="activityList" class="admin-data-list empty-state">No configuration activity yet.</div>
+        </section>
+      </div>
+
+      <div class="content-view" data-view="packages">
+        <section class="form-section lifecycle-row">
+          <div>
+            <h2>Export edit</h2>
+            <span>Download game configuration and catalogs as a native OpenTW .otw package. Live games, players, generated sectors, databases, and write-only secrets are never included.</span>
+          </div>
+          <button class="secondary" id="exportButton" type="button">
+            <span aria-hidden="true">↓</span>
+            Export
+          </button>
+        </section>
+        <section class="form-section import-section">
+          <div class="section-title">
+            <h2>Import edit</h2>
+            <span>Import a native OpenTW .otw configuration package, or import a legacy TWA archive as a read-only conversion source. OpenTW packages contain configuration and catalogs only; importing one creates a fresh game.</span>
+          </div>
+          <div class="form-grid three-column">
+            <label>
+              <span>Package</span>
+              <input id="importFile" type="file" accept=".otw,.twa,application/vnd.opentw.edit+zip,application/vnd.opentw.twa">
+            </label>
+            <label>
+              <span>New key (optional)</span>
+              <input id="importKey" type="text" maxlength="12">
+            </label>
+            <label>
+              <span>New name (optional)</span>
+              <input id="importName" type="text" maxlength="80">
+            </label>
+          </div>
+          <label class="check-row">
+            <input id="replaceImport" type="checkbox">
+            <span>Replace a game with the same key</span>
+          </label>
+          <div class="inline-actions">
+            <button class="primary" id="importButton" type="button">Import package</button>
+            <button class="secondary" id="convertTwaButton" type="button">Convert TWA to .otw</button>
+          </div>
+        </section>
+      </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="accountDialog" aria-labelledby="accountDialogTitle">
+    <form id="accountForm">
+      <div class="dialog-header"><h2 id="accountDialogTitle">Add web account</h2><button class="icon-button" type="button" data-close-dialog="accountDialog" aria-label="Close">×</button></div>
+      <div class="form-grid two-column"><label><span>Login</span><input id="accountLogin" maxlength="64" autocomplete="off" required></label><label><span>Display name</span><input id="accountDisplayName" maxlength="100" required></label><label><span>Access level</span><select id="accountRole"><option value="GameAdmin">Game admin</option><option value="ServerAdmin">Server admin</option><option value="SystemAdmin">System admin</option></select></label><label><span id="accountPasswordLabel">Password</span><input id="accountPassword" type="password" minlength="8" maxlength="1024" autocomplete="new-password"></label></div>
+      <p class="settings-note" id="accountPasswordHint">Use at least 8 characters.</p>
+      <fieldset id="accountAssignments"><legend>Assigned games</legend><p class="settings-note">No assignments means no game access.</p><div id="accountGameChoices" class="account-game-choices"></div></fieldset>
+      <label class="check-row"><input id="accountEnabled" type="checkbox" checked><span>Account enabled</span></label>
+      <p class="settings-note">Saving changes signs this account out of existing browser sessions. Disable accounts instead of deleting their history.</p>
+      <p id="accountError" class="account-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary" type="button" data-close-dialog="accountDialog">Cancel</button><button class="primary" id="saveAccountButton" type="submit">Save account</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="liveEditReviewDialog" aria-labelledby="liveEditReviewTitle">
+    <form id="liveEditReviewForm">
+      <div class="dialog-header"><h2 id="liveEditReviewTitle">Review live changes</h2><button class="icon-button" type="button" data-close-dialog="liveEditReviewDialog" aria-label="Close">×</button></div>
+      <p id="liveEditReviewTarget"></p><p class="settings-note">The listed changes take effect immediately in this game. Other games are not affected.</p>
+      <div id="liveEditReviewChanges" class="live-table-scroll"></div>
+      <p id="liveEditReviewError" class="live-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="secondary" type="button" data-close-dialog="liveEditReviewDialog">Keep editing</button><button id="confirmLiveEdit" type="submit" class="danger">Apply to live game</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="openGameDialog" aria-labelledby="openGameTitle">
+    <form id="openGameForm">
+      <div class="dialog-header"><h2 id="openGameTitle">Open game</h2><button class="icon-button" type="button" data-close-dialog="openGameDialog" aria-label="Close">×</button></div>
+      <p id="openingGameName"></p>
+      <div class="form-grid two-column">
+        <label><span>When to open</span><select id="openingMode"><option value="Now">Open immediately</option><option value="Scheduled">Open at a date and time</option></select></label>
+        <label id="openingAtLabel" hidden><span>Opening date and time <small>Your local time</small></span><input id="openingAt" type="datetime-local"></label>
+        <label class="toggle-label dialog-full-width"><span>Run a truce game</span><input id="openingTruceEnabled" type="checkbox"><span class="toggle" aria-hidden="true"></span></label>
+        <label id="openingDurationLabel"><span>Truce duration</span><input id="openingTruceDuration" type="number" min="1" max="87600" step="1" value="24"></label>
+        <label id="openingUnitLabel"><span>Duration unit</span><select id="openingTruceUnit"><option value="hours">Hours</option><option value="days">Days</option></select></label>
+        <label id="openingLimpetsLabel" class="toggle-label dialog-full-width"><span>Allow limpet mine deployment during truce <small>Limpets stay in the sector and do not attach until truce ends.</small></span><input id="openingAllowLimpets" type="checkbox" checked><span class="toggle" aria-hidden="true"></span></label>
+      </div>
+      <p id="openingPreview" class="settings-note" role="status"></p>
+      <p class="settings-note">During truce, enemy fighter sectors allow retreat only. Enemy planet landings, ship attacks, armid deployment, cannons and military response are blocked. Daily access is set to all-day multiplayer when you open the game.</p>
+      <p id="openingError" class="login-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary" type="button" data-close-dialog="openGameDialog">Cancel</button><button id="confirmOpenGameButton" class="primary" type="submit">Open game</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="createDialog">
+    <form method="dialog" id="createForm">
+      <div class="dialog-header">
+        <h2>Create game</h2>
+        <button class="icon-button" type="button" data-close-dialog="createDialog" title="Close" aria-label="Close">×</button>
+      </div>
+      <div class="form-grid two-column">
+        <label class="dialog-full-width">
+          <span>Start from</span>
+          <select id="createPreset"></select>
+          <small id="createPresetDescription">A complete editable OpenTW configuration.</small>
+        </label>
+        <label>
+          <span>Game key</span>
+          <input id="createKey" type="text" maxlength="12" required>
+        </label>
+        <label>
+          <span>Game name</span>
+          <input id="createName" type="text" maxlength="80" required>
+        </label>
+        <label class="dialog-full-width">
+          <span>Game description</span>
+          <textarea id="createDescription" maxlength="65536" rows="4" placeholder="Optional"></textarea>
+        </label>
+        <label>
+          <span>Sectors</span>
+          <input id="createSectors" type="number" min="12" max="1000000" value="1000" required>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary" type="button" data-close-dialog="createDialog">Cancel</button>
+        <button class="primary" id="confirmCreateButton" value="default">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog">
+    <form method="dialog" id="confirmForm">
+      <div class="dialog-header">
+        <h2 id="confirmTitle">Confirm action</h2>
+        <button class="icon-button" type="button" data-close-dialog="confirmDialog" title="Close" aria-label="Close">×</button>
+      </div>
+      <p id="confirmMessage"></p>
+      <div class="selected-game-confirmation">
+        <span>Selected game</span>
+        <strong id="confirmationGameSummary"></strong>
+      </div>
+      <div id="operationPreflight" class="operation-preflight"></div>
+      <div class="form-grid two-column operation-options">
+        <label>
+          <span>Timing</span>
+          <select id="operationTiming">
+            <option value="Now">Now</option>
+            <option value="WhenEmpty">When this game is empty</option>
+            <option value="MaintenanceWindow">Scheduled date and time</option>
+          </select>
+        </label>
+        <label id="operationNotBeforeLabel" hidden>
+          <span id="operationNotBeforeCaption">Not before</span>
+          <input id="operationNotBefore" type="datetime-local">
+        </label>
+      </div>
+      <label class="check-row">
+        <input id="disconnectTargetSessions" type="checkbox">
+        <span>Disconnect sessions in this game when the operation begins</span>
+      </label>
+      <input id="confirmationKey" type="hidden">
+      <input id="confirmationName" type="hidden">
+      <div class="dialog-actions">
+        <button class="secondary" type="button" data-close-dialog="confirmDialog">Cancel</button>
+        <button class="danger" id="confirmActionButton" value="default">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="scheduledRebangDialog" aria-labelledby="scheduledRebangTitle">
+    <form id="scheduledRebangForm">
+      <div class="dialog-header">
+        <div>
+          <h2 id="scheduledRebangTitle">Scheduled rebang</h2>
+          <p id="scheduledRebangGame"></p>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="scheduledRebangDialog" title="Close" aria-label="Close">×</button>
+      </div>
+      <p class="scheduled-rebang-note">At the scheduled time, OpenTW will wait for or disconnect sessions in this game according to the saved operation, rebang only this game, and leave it closed.</p>
+      <label>
+        <span>Rebang at</span>
+        <input id="scheduledRebangAt" type="datetime-local" required>
+      </label>
+      <div class="dialog-actions split-actions">
+        <button class="danger" id="cancelScheduledRebangButton" type="button">Cancel scheduled rebang</button>
+        <span class="dialog-action-group">
+          <button class="secondary" type="button" data-close-dialog="scheduledRebangDialog">Close</button>
+          <button class="primary" type="submit">Save schedule</button>
+        </span>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="conflictDialog" class="review-dialog">
+    <form method="dialog">
+      <div class="dialog-header">
+        <div>
+          <h2>Configuration changed elsewhere</h2>
+          <p id="conflictMessage">Another admin saved a newer revision.</p>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="conflictDialog" title="Close" aria-label="Close">×</button>
+      </div>
+      <div id="conflictPaths" class="conflict-paths"></div>
+      <div class="dialog-actions">
+        <button class="secondary" id="reloadConflictButton" type="button">Reload server version</button>
+        <button class="primary" id="keepNonconflictingButton" type="button">Keep non-conflicting edits</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="sessionViewerDialog" class="session-viewer" aria-labelledby="sessionViewerTitle">
+    <div class="dialog-header"><div><span class="eyebrow">Read-only session</span><h2 id="sessionViewerTitle">Player session</h2></div><button class="icon-button" id="closeSessionViewer" type="button" aria-label="Close session viewer">×</button></div>
+    <div class="session-viewer-toolbar"><span id="sessionViewerStatus" role="status">Connecting…</span><div><button class="secondary" id="sessionViewerReconnect" type="button">Reconnect</button><button class="secondary" id="sessionViewerFollow" type="button">Jump to live ↓</button></div></div>
+    <div id="sessionTerminal" class="session-terminal" aria-label="Live player output, read only"></div>
+    <p class="session-viewer-note">Output only. Keyboard, mouse and paste cannot send commands to the player. Recent output is replayed when you connect; older history may be unavailable.</p>
+  </dialog>
+  <link rel="stylesheet" href="vendor/xterm/xterm.css?v=6.0.0">
+  <script src="vendor/xterm/xterm.js?v=6.0.0"></script>
+  <script src="session-terminal.js?v=20260902"></script>
+  <script src="live-view.js?v=20260902"></script>
+  <script src="admin-console.js?v=20261214"></script>
+  <script src="live-game-editor.js?v=20261214"></script>
+  <script src="app.js?v=20261216-alien-catalog"></script>
+</body>
+</html>

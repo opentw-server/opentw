@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenTW.Admin/OpenTW.Admin.csproj" />
+    <Project Path="src/OpenTW.Core/OpenTW.Core.csproj" />
+    <Project Path="src/OpenTW.Data/OpenTW.Data.csproj" />
+    <Project Path="src/OpenTW.Protocol/OpenTW.Protocol.csproj" />
+    <Project Path="src/OpenTW.Server/OpenTW.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenTW.LiveView.Tests/OpenTW.LiveView.Tests.csproj" />
+    <Project Path="tests/OpenTW.Server.Tests/OpenTW.Server.Tests.csproj" />
+    <Project Path="tests/OpenTW.Shutdown.Tests/OpenTW.Shutdown.Tests.csproj" />
+    <Project Path="tests/OpenTW.Transport.Tests/OpenTW.Transport.Tests.csproj" />
+  </Folder>
+</Solution>

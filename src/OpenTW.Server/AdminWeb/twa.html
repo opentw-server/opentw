@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenTW TWA Inspector</title>
+  <link rel="stylesheet" href="styles.css?v=20260808">
+</head>
+<body>
+  <div class="app-shell twa-shell">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">OT</div>
+        <div>
+          <strong>OpenTW</strong>
+          <span>TWA inspector</span>
+        </div>
+      </div>
+      <a class="sidebar-link" href="/">Game admin</a>
+      <div class="sidebar-heading">
+        <span>Archive</span>
+        <span id="twaEntryCount">0</span>
+      </div>
+      <div id="twaArchiveList" class="archive-list"></div>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span id="twaStatus">No archive loaded</span>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="title-block">
+          <h1 id="twaTitle">TWA archive inspection</h1>
+          <span id="twaMeta">Load a legacy archive for read-only inspection. OpenTW does not write or export TWA files.</span>
+        </div>
+        <label class="file-button secondary">
+          <span aria-hidden="true">↑</span>
+          Load TWA
+          <input id="twaFile" type="file" accept=".twa,application/octet-stream">
+        </label>
+        <label class="file-button secondary">
+          <span aria-hidden="true">↑</span>
+          Load TXT
+          <input id="summaryFile" type="file" accept=".txt,text/plain">
+        </label>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="TWA inspector views">
+        <button class="tab active" data-twa-tab="settings" type="button" role="tab">Settings</button>
+        <button class="tab" data-twa-tab="gamestat" type="button" role="tab">GameStat</button>
+        <button class="tab" data-twa-tab="ships" type="button" role="tab">Ships</button>
+        <button class="tab" data-twa-tab="planets" type="button" role="tab">Planets</button>
+        <button class="tab" data-twa-tab="live" type="button" role="tab">Live State</button>
+        <button class="tab" data-twa-tab="players" type="button" role="tab">Players</button>
+        <button class="tab" data-twa-tab="ports" type="button" role="tab">Ports</button>
+        <button class="tab" data-twa-tab="universe" type="button" role="tab">Universe</button>
+        <button class="tab" data-twa-tab="aliens" type="button" role="tab">Aliens</button>
+        <button class="tab" data-twa-tab="text" type="button" role="tab">Text</button>
+        <button class="tab" data-twa-tab="runtime" type="button" role="tab">Runtime</button>
+        <button class="tab" data-twa-tab="raw" type="button" role="tab">Raw</button>
+        <button class="tab" data-twa-tab="bigbang" type="button" role="tab">Big Bang</button>
+        <button class="tab" data-twa-tab="integrity" type="button" role="tab">Integrity</button>
+        <button class="tab" data-twa-tab="questions" type="button" role="tab">Unknowns</button>
+      </div>
+
+      <section class="content-view active" data-twa-view="settings">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Game Configuration</h2>
+            <span id="settingsSummary">No settings decoded</span>
+          </div>
+          <div class="editor-band mode-band">
+            <div>
+              <h3>Effective Catalog Mode</h3>
+              <p id="catalogModeSummary">Gold mode binary flag is not mapped yet.</p>
+            </div>
+            <label>
+              <span>Mode used for preview/import</span>
+              <select id="catalogMode">
+                <option value="auto">Auto from report/catalog files</option>
+                <option value="gold">Gold</option>
+                <option value="classic">Classic</option>
+              </select>
+            </label>
+          </div>
+          <div id="summarySettings" class="settings-editor"></div>
+          <div id="settingsEditor" class="settings-editor"></div>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="gamestat">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>GAMESTAT.LST</h2>
+            <span id="gameStatSummary">No GAMESTAT.LST decoded</span>
+          </div>
+          <div class="inline-actions gamestat-actions">
+            <label class="file-button secondary">
+              <span aria-hidden="true">↑</span>
+              Load GAMESTAT
+              <input id="gameStatFile" type="file" accept=".lst,.txt,text/plain">
+            </label>
+          </div>
+          <div id="gameStatEditor" class="settings-editor"></div>
+          <p class="panel-note">
+            This edits the structured GAMESTAT.LST text payload when it is present in the archive.
+            Loading a GAMESTAT file adds or replaces `[GAMEDIR]\GAMESTAT.LST`.
+            Known binary TWCFIG fields remain editable on the Settings tab.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="ships">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Ship Catalog</h2>
+            <span id="shipSummary">No ship catalog decoded</span>
+          </div>
+          <div id="shipCatalog" class="catalog-table-wrap"></div>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="planets">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Planet Catalog</h2>
+            <span id="planetSummary">No planet catalog decoded</span>
+          </div>
+          <div id="planetCatalog" class="catalog-table-wrap"></div>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="live">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Live Ships and Planets</h2>
+            <span id="liveStateSummary">No live tables decoded</span>
+          </div>
+          <div id="liveStateEditor" class="settings-editor"></div>
+          <p class="panel-note">
+            `TWSHIP.DAT` and `TWPLAN.DAT` are fixed-record live state tables. Field labels still need evidence,
+            but records can be inspected, edited as bounded hex, or cleared individually.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="players">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Players and Corporations</h2>
+            <span id="playerCorpSummary">No player/corp state decoded</span>
+          </div>
+          <div id="playerCorpEditor" class="settings-editor"></div>
+          <p class="panel-note">
+            `TWCORP.DAT` uses the record size detected from the archive. `TWUSER.DAT`,
+            `TWSMF.DAT`, and `TWMAIL.DAT` are state payloads with bounded raw byte editing only
+            until player, mail, and message-field layouts are proven from nonzero samples.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="ports">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Ports</h2>
+            <span id="portSummary">No port table decoded</span>
+          </div>
+          <div id="portCatalog" class="catalog-table-wrap"></div>
+          <p class="panel-note">
+            Port names, class/mode bytes, fuel/organics/equipment quantities, and five remaining raw
+            16-bit product/value tail slots are editable.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="aliens">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Alien Races</h2>
+            <span id="alienSummary">No alien catalog decoded</span>
+          </div>
+          <div id="alienCatalog" class="catalog-table-wrap"></div>
+          <p class="panel-note">
+            Gold games use the Gold alien catalog family. `XNONS.LST` summaries and mapped `XNOND.DAT`
+            formula/behavior fields are editable here when those files are present.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="universe">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Universe</h2>
+            <span id="universeSummary">No universe tables decoded</span>
+          </div>
+          <div id="universeEditor" class="settings-editor"></div>
+          <p class="panel-note">
+            Sector warps are written to both `TWMAP.DAT` and the `TWSECT.DAT` warp shell when both are present.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="text">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Text Payloads</h2>
+            <span id="textSummary">No text payloads decoded</span>
+          </div>
+          <div id="textEditor" class="settings-editor"></div>
+          <p class="panel-note">
+            The opening message is the bounded `TWOPENG.DAT` text payload. Its timestamp tail is preserved.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="runtime">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Runtime Counters</h2>
+            <span id="runtimeSummary">No runtime counters decoded</span>
+          </div>
+          <div id="runtimeEditor" class="settings-editor"></div>
+          <p class="panel-note">
+            `TWSTATS.DAT` stores runtime timestamps and numeric counters. Counter labels are not proven, but
+            numeric lines are editable and Big Bang can reset them to zero.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="raw">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Raw Entry Editor</h2>
+            <span id="rawSummary">No archive entry selected</span>
+          </div>
+          <div id="rawEditor" class="settings-editor"></div>
+          <p class="panel-note">
+            Raw edits overwrite existing bytes only. Use this for unmapped fields after making a backup.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="bigbang">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Big Bang Preparation</h2>
+            <span>Applies only mapped, reversible-in-archive mutations.</span>
+          </div>
+          <div class="operation-grid">
+            <label class="check-row">
+              <input id="bbZeroStats" type="checkbox" checked>
+              <span>Set known game age/stat counters to zero when mapped</span>
+            </label>
+            <label class="check-row">
+              <input id="bbClearShips" type="checkbox">
+              <span>Clear live ship table records after record 0</span>
+            </label>
+            <label class="check-row">
+              <input id="bbClearPlanets" type="checkbox">
+              <span>Clear live planet table records after Terra/Ferrengal</span>
+            </label>
+            <label class="check-row">
+              <input id="bbClearPorts" type="checkbox">
+              <span>Clear live port product/value tails while preserving port names and class bytes</span>
+            </label>
+            <label class="check-row">
+              <input id="bbRecreateUniverse" type="checkbox">
+              <span>Regenerate TWMAP topology, TWSECT warp shell, and clear TWINDEX cache</span>
+            </label>
+            <div class="form-grid two-column bigbang-inputs">
+              <label>
+                <span>Universe seed</span>
+                <input id="bbSeed" type="number" min="0" max="4294967295" value="1">
+              </label>
+            </div>
+          </div>
+          <div id="bigBangPreview" class="bigbang-preview"></div>
+          <div class="inline-actions">
+            <button class="danger" id="bigBangButton" type="button" disabled>Apply Big Bang edits</button>
+          </div>
+          <p class="panel-note" id="bigBangNote">
+            Topology generation uses the archive's configured one-way and two-way warp densities.
+            Live ship, planet, and port tables are expanded when the configured capacities require more records; extra existing records and port trailer bytes are preserved.
+            Legacy record-size differences are reported for conversion diagnostics.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="integrity">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Archive Integrity</h2>
+            <span id="integritySummary">No archive loaded</span>
+          </div>
+          <div id="integrityReport" class="settings-editor"></div>
+          <p class="panel-note">
+            These checks validate file presence, record alignment, configured capacities, warp-table sync, and
+            the Gold mode evidence used for ships, planets, and aliens.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-view" data-twa-view="questions">
+        <div class="form-section">
+          <div class="section-title">
+            <h2>Remaining Unknowns</h2>
+            <span>Fields that need more binary evidence before safe editing.</span>
+          </div>
+          <ul class="unknown-list">
+            <li>Binary offset for the Gold mode switch still needs a true/false sample pair. The current downloaded corpus has 87 archive GAMESTAT samples and all say `Gold Enabled=True`.</li>
+            <li>Unmapped `TWCFIG.DAT` bytes are visible and editable from the Settings tab, but they remain raw bytes until we can assign OpenTW field labels and limits from evidence.</li>
+            <li>`TWPORT.DAT` product quantities are mapped; the remaining five product/value tail slots are editable as raw values until exact labels are confirmed.</li>
+            <li>The browser Big Bang topology editor does not yet generate bubble regions; the OpenTW server generator does.</li>
+            <li>`TWCORP.DAT` record size is supported by Subzero as 55 records of 102 bytes, but record field labels are still unknown. `TWUSER.DAT` is all zero in the archived Subzero sample, so player fields remain raw until a populated user sample is captured.</li>
+            <li>Some `GOLD\XNOND.DAT` flags that never varied in the corpus remain unlabelled; classic `ALIENS.DAT`/`FERRENGI.DAT` field labels need a non-Gold or otherwise nonzero sample.</li>
+            <li>Companion TXT reports are used to validate mapped fields and can be applied to `TWCFIG.DAT` from the Settings tab. Subzero reports `Twarp upgrade cost` as 17,500cr while the archive bytes and imported `GAMESTAT.LST` hold 10,000cr, so the Integrity tab flags that disagreement until the TXT value is applied.</li>
+            <li>When `GAMESTAT.LST` is present or loaded into the archive, its text values are editable. Companion TXT-only report values remain read-only until binary offsets are safely mapped: closed game, starting credits, turn bank, time penalty, class-0 blow count, fighter-lock decay, steal-from-buy, rob/steal factors, and game age.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="twa-editor.js"></script>
+</body>
+</html>
