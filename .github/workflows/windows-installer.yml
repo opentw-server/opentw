@@ -1,0 +1,98 @@
+name: Windows Installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-installer.yml'
+      - 'deploy/installer/windows/**'
+      - 'tools/build-windows-installer.ps1'
+      - 'tools/collect_runtime_notices.py'
+      - 'src/**'
+      - 'global.json'
+      - 'VERSION'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: x64
+            runner: windows-2025
+          - architecture: arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Build MSI
+        shell: pwsh
+        run: ./tools/build-windows-installer.ps1 -Architecture ${{ matrix.architecture }} -BuildId (git rev-parse --short HEAD)
+      - name: Install and verify the service
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem bin -Filter '*.msi').FullName
+          $log = Join-Path $env:RUNNER_TEMP 'opentw-install.log'
+          $data = Join-Path $env:ProgramData 'OpenTW'
+          $base = 'http://127.0.0.1:2004'
+          function Invoke-Msi($mode) {
+            $arguments = "$mode `"$msi`" /qn /norestart /l*v `"$log`""
+            $proc = Start-Process msiexec.exe -ArgumentList $arguments -Wait -PassThru
+            if ($proc.ExitCode -ne 0) {
+              Get-Content $log -Tail 140
+              throw "Windows Installer failed with exit code $($proc.ExitCode)."
+            }
+          }
+          try {
+            Invoke-Msi '/i'
+            $service = Get-CimInstance Win32_Service -Filter "Name='OpenTW'"
+            if ($service.StartMode -ne 'Auto' -or $service.StartName -notmatch 'LocalService$') {
+              throw 'OpenTW is not an automatic LocalService service.'
+            }
+            for ($i = 0; $i -lt 60; $i++) {
+              try {
+                $page = Invoke-WebRequest "$base/" -TimeoutSec 2
+                break
+              } catch {
+                Start-Sleep -Seconds 1
+              }
+            }
+            if ($page.Content -notmatch 'brand-emblem') { throw 'Admin UI did not start.' }
+            Invoke-WebRequest 'http://127.0.0.1:2003/healthz' -TimeoutSec 5 | Out-Null
+            if ((Get-NetTCPConnection -LocalPort 2004 -State Listen).LocalAddress -ne '127.0.0.1') {
+              throw 'Admin is not listening exclusively on loopback.'
+            }
+            if (-not (Test-NetConnection 127.0.0.1 -Port 2002 -InformationLevel Quiet)) {
+              throw 'Gameplay listener did not start.'
+            }
+            $password = (Get-Content "$data\initial-admin-password.txt" -Raw).Trim()
+            $acl = Get-Acl $data
+            if ($password -notmatch '^[A-F0-9]{48}$' -or -not $acl.AreAccessRulesProtected) {
+              throw 'Initial credentials were not provisioned under a protected ACL.'
+            }
+            $body = @{ userName = 'admin'; password = $password } | ConvertTo-Json -Compress
+            $login = Invoke-RestMethod "$base/admin/auth/login" -Method Post -ContentType 'application/json' -Body $body
+            if (-not $login.authenticated) { throw 'Admin authentication failed.' }
+            Stop-Service OpenTW
+            if ((Get-Service OpenTW).Status -ne 'Stopped') { throw 'OpenTW did not stop.' }
+            Invoke-Msi '/x'
+            if (Get-Service OpenTW -ErrorAction SilentlyContinue) { throw 'Service remained after uninstall.' }
+            if (-not (Test-Path "$data\initial-admin-password.txt")) { throw 'Uninstall removed persistent data.' }
+          } catch {
+            if (Test-Path "$data\server.log") { Get-Content "$data\server.log" -Tail 100 }
+            throw
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: opentw-win-${{ matrix.architecture }}
+          path: |
+            bin/*.msi
+            bin/*.msi.sha256
+          if-no-files-found: error

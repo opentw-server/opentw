@@ -1,0 +1,42 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="OpenTW" Manufacturer="OpenTW" Version="$(var.ProductVersion)"
+           UpgradeCode="{58DC1A38-B3EE-43D2-A9AC-543F5CD45DA6}" Scope="perMachine"
+           InstallerVersion="500">
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of OpenTW is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="OpenTW">
+        <Directory Id="SERVERDIR" Name="server" />
+        <Directory Id="ADMINDIR" Name="admin" />
+        <Directory Id="NOTICESDIR" Name="notices" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="STATEDIR" Name="OpenTW" />
+    </StandardDirectory>
+
+    <Feature Id="OpenTW" Title="OpenTW server and administration">
+      <Component Id="Server" Directory="SERVERDIR" Guid="*">
+        <File Source="$(var.PayloadRoot)\server\OpenTW.Server.exe" KeyPath="yes" />
+        <ServiceInstall Name="OpenTW" DisplayName="OpenTW Server"
+                        Description="OpenTW game server and web administration"
+                        Account="NT AUTHORITY\LocalService" Arguments="--windows-service"
+                        Start="auto" Type="ownProcess" ErrorControl="normal" />
+        <ServiceControl Id="OpenTWService" Name="OpenTW" Start="install" Stop="both"
+                        Remove="uninstall" Wait="yes" />
+      </Component>
+      <Files Directory="SERVERDIR" Include="$(var.PayloadRoot)\server\**">
+        <Exclude Files="$(var.PayloadRoot)\server\OpenTW.Server.exe" />
+      </Files>
+      <Files Directory="ADMINDIR" Include="$(var.PayloadRoot)\admin\**" />
+      <Files Directory="NOTICESDIR" Include="$(var.PayloadRoot)\notices\**" />
+      <Component Id="StateDirectory" Directory="STATEDIR" Guid="*">
+        <CreateFolder>
+          <PermissionEx Id="StateDirectoryAcl" Sddl="D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;LS)" />
+        </CreateFolder>
+      </Component>
+    </Feature>
+  </Package>
+</Wix>

@@ -11,390 +11,403 @@ using OpenTW.Protocol;
 using OpenTW.Protocol.Output;
 using OpenTW.Server;
 
-var port = ParsePort(args);
-var statePath = ParseStatePath(args);
-var inactivityWarningDelay = ParseInactivityWarningDelay(args);
-var actorSaveInterval = ParseActorSaveInterval(args);
-var maximumSessions = ParseMaximumSessions(args);
-var dailyLogLineLimit = ParseDailyLogLineLimit(args);
-var healthPort = ParseHealthPort(args);
-var adminPort = ParseAdminPort(args);
-var adminBindAddress = ParseAdminBindAddress(args);
-var clientMapPort = ParseOptionalPort(args, "client-map-port", "OPENTW_CLIENT_MAP_PORT");
-var clientMapPublicUrlText = ParseOptionalAdminSetting(
-    args,
-    "client-map-public-url",
-    "OPENTW_CLIENT_MAP_PUBLIC_URL");
-var clientMapOptions = ParseClientMapServiceOptions(args);
-var adminToken = ParseAdminToken(args);
-var adminCertificatePath = ParseOptionalAdminSetting(
-    args,
-    "admin-cert-path",
-    "OPENTW_ADMIN_CERT_PATH");
-var adminCertificatePassword = ParseOptionalAdminSetting(
-    args,
-    "admin-cert-password",
-    "OPENTW_ADMIN_CERT_PASSWORD");
-var adminPrivateKeyPath = ParseOptionalAdminSetting(
-    args,
-    "admin-key-path",
-    "OPENTW_ADMIN_KEY_PATH");
-var adminUser = ParseAdminCredential(args, "admin-user", "OPENTW_ADMIN_USER", "admin");
-var adminPassword = ParseAdminCredential(
-    args,
-    "admin-password",
-    "OPENTW_ADMIN_PASSWORD",
-    "admin");
-var disabledAlienActorGames = ParseDisabledAlienActorGames(args);
-var autonomousActorsEnabled = !args.Contains(
-    "--disable-autonomous-actors",
-    StringComparer.OrdinalIgnoreCase);
-if (healthPort == port || adminPort == port || clientMapPort == port ||
-    (healthPort is not null && adminPort == healthPort) ||
-    (healthPort is not null && clientMapPort == healthPort) ||
-    (adminPort is not null && clientMapPort == adminPort))
+#if OPENTW_WINDOWS_SERVICE
+if (OperatingSystem.IsWindows() && args is ["--windows-service"])
 {
-    throw new ArgumentException(
-        "Gameplay, health, and admin ports must be distinct.",
-        nameof(args));
+    await WindowsServiceHost.RunAsync(RunServerAsync);
+    return;
 }
+#endif
 
-using var stateLease = StateFileLease.Acquire(statePath, "server");
-var cancellation = new CancellationTokenSource();
-ServerShutdownCoordinator? shutdown = null;
-void RequestServerStop()
-{
-    if (shutdown is null) cancellation.Cancel();
-    else shutdown.RequestSignal();
-}
-using var terminateRegistration = OperatingSystem.IsWindows()
-    ? null
-    : PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
-    {
-        context.Cancel = true;
-        RequestServerStop();
-    });
+await RunServerAsync(args, CancellationToken.None);
 
-Console.CancelKeyPress += (_, eventArgs) =>
+static async Task RunServerAsync(string[] args, CancellationToken serviceStopping)
 {
-    eventArgs.Cancel = true;
-    RequestServerStop();
-};
-
-var stateStore = new JsonGameStateStore(
-    statePath,
-    dailyLogLineLimit: dailyLogLineLimit);
-var adminControlStore = AdminControlStore.Load(statePath);
-var loadResult = await stateStore.LoadOrCreateDemoAsync(cancellation.Token);
-var games = new ConcurrentDictionary<string, OpenTwGame>(
-    loadResult.Games,
-    StringComparer.OrdinalIgnoreCase);
-ClientMapService? clientMapService = null;
-if (clientMapPort is not null || clientMapPublicUrlText is not null)
-{
-    if (clientMapPort is null ||
-        !Uri.TryCreate(clientMapPublicUrlText, UriKind.Absolute, out var clientMapPublicUrl))
+    var port = ParsePort(args);
+    var statePath = ParseStatePath(args);
+    var inactivityWarningDelay = ParseInactivityWarningDelay(args);
+    var actorSaveInterval = ParseActorSaveInterval(args);
+    var maximumSessions = ParseMaximumSessions(args);
+    var dailyLogLineLimit = ParseDailyLogLineLimit(args);
+    var healthPort = ParseHealthPort(args);
+    var adminPort = ParseAdminPort(args);
+    var adminBindAddress = ParseAdminBindAddress(args);
+    var clientMapPort = ParseOptionalPort(args, "client-map-port", "OPENTW_CLIENT_MAP_PORT");
+    var clientMapPublicUrlText = ParseOptionalAdminSetting(
+        args,
+        "client-map-public-url",
+        "OPENTW_CLIENT_MAP_PUBLIC_URL");
+    var clientMapOptions = ParseClientMapServiceOptions(args);
+    var adminToken = ParseAdminToken(args);
+    var adminCertificatePath = ParseOptionalAdminSetting(
+        args,
+        "admin-cert-path",
+        "OPENTW_ADMIN_CERT_PATH");
+    var adminCertificatePassword = ParseOptionalAdminSetting(
+        args,
+        "admin-cert-password",
+        "OPENTW_ADMIN_CERT_PASSWORD");
+    var adminPrivateKeyPath = ParseOptionalAdminSetting(
+        args,
+        "admin-key-path",
+        "OPENTW_ADMIN_KEY_PATH");
+    var adminUser = ParseAdminCredential(args, "admin-user", "OPENTW_ADMIN_USER", "admin");
+    var adminPassword = ParseAdminCredential(
+        args,
+        "admin-password",
+        "OPENTW_ADMIN_PASSWORD",
+        "admin");
+    var disabledAlienActorGames = ParseDisabledAlienActorGames(args);
+    var autonomousActorsEnabled = !args.Contains(
+        "--disable-autonomous-actors",
+        StringComparer.OrdinalIgnoreCase);
+    if (healthPort == port || adminPort == port || clientMapPort == port ||
+        (healthPort is not null && adminPort == healthPort) ||
+        (healthPort is not null && clientMapPort == healthPort) ||
+        (adminPort is not null && clientMapPort == adminPort))
     {
         throw new ArgumentException(
-            "Client-map port and an absolute client-map public URL must be configured together.",
+            "Gameplay, health, and admin ports must be distinct.",
             nameof(args));
     }
 
-    clientMapService = new ClientMapService(
+    using var stateLease = StateFileLease.Acquire(statePath, "server");
+    using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(serviceStopping);
+    ServerShutdownCoordinator? shutdown = null;
+    void RequestServerStop()
+    {
+        if (shutdown is null) cancellation.Cancel();
+        else shutdown.RequestSignal();
+    }
+    using var terminateRegistration = OperatingSystem.IsWindows()
+        ? null
+        : PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
+        {
+            context.Cancel = true;
+            RequestServerStop();
+        });
+
+    Console.CancelKeyPress += (_, eventArgs) =>
+    {
+        eventArgs.Cancel = true;
+        RequestServerStop();
+    };
+
+    var stateStore = new JsonGameStateStore(
+        statePath,
+        dailyLogLineLimit: dailyLogLineLimit);
+    var adminControlStore = AdminControlStore.Load(statePath);
+    var loadResult = await stateStore.LoadOrCreateDemoAsync(cancellation.Token);
+    var games = new ConcurrentDictionary<string, OpenTwGame>(
+        loadResult.Games,
+        StringComparer.OrdinalIgnoreCase);
+    ClientMapService? clientMapService = null;
+    if (clientMapPort is not null || clientMapPublicUrlText is not null)
+    {
+        if (clientMapPort is null ||
+            !Uri.TryCreate(clientMapPublicUrlText, UriKind.Absolute, out var clientMapPublicUrl))
+        {
+            throw new ArgumentException(
+                "Client-map port and an absolute client-map public URL must be configured together.",
+                nameof(args));
+        }
+
+        clientMapService = new ClientMapService(
+            games,
+            statePath + ".client-maps",
+            clientMapPublicUrl,
+            options: clientMapOptions);
+        clientMapService.PrepareAll();
+    }
+    var disabledAlienActorsChanged = 0;
+    foreach (var game in games.Values)
+    {
+        game.RequireExternCheckpoint();
+        game.ConfigureDailyLogLineLimit(dailyLogLineLimit);
+        if (disabledAlienActorGames.Contains(game.Key))
+        {
+            disabledAlienActorsChanged = checked(
+                disabledAlienActorsChanged + game.DisableAlienActors());
+        }
+    }
+    var alienTradersAdded = autonomousActorsEnabled
+        ? games.Values.Sum(game => game.EnsureAlienTraders())
+        : 0;
+    var runtimeMetrics = new ServerRuntimeMetrics();
+    RuntimeGameAdministration? administrationEvents = null;
+    await using var saveCoordinator = new GameStateSaveCoordinator(
+        stateStore,
         games,
-        statePath + ".client-maps",
-        clientMapPublicUrl,
-        options: clientMapOptions);
-    clientMapService.PrepareAll();
-}
-var disabledAlienActorsChanged = 0;
-foreach (var game in games.Values)
-{
-    game.RequireExternCheckpoint();
-    game.ConfigureDailyLogLineLimit(dailyLogLineLimit);
-    if (disabledAlienActorGames.Contains(game.Key))
-    {
-        disabledAlienActorsChanged = checked(
-            disabledAlienActorsChanged + game.DisableAlienActors());
-    }
-}
-var alienTradersAdded = autonomousActorsEnabled
-    ? games.Values.Sum(game => game.EnsureAlienTraders())
-    : 0;
-var runtimeMetrics = new ServerRuntimeMetrics();
-RuntimeGameAdministration? administrationEvents = null;
-await using var saveCoordinator = new GameStateSaveCoordinator(
-    stateStore,
-    games,
-    onSaveError: exception =>
-    {
-        runtimeMetrics.RecordSaveFailure();
-        Console.Error.WriteLine($"OpenTW state save failed: {exception.Message}");
-        if (administrationEvents is not null)
+        onSaveError: exception =>
         {
-            _ = administrationEvents.PublishSystemEventAsync(
-                "persistence.failed",
-                null,
-                new { error = exception.Message });
-        }
-    },
-    onSaveCompleted: duration =>
-    {
-        runtimeMetrics.RecordSave(duration);
-        if (administrationEvents is not null)
-        {
-            _ = administrationEvents.PublishSystemEventAsync(
-                "persistence.completed",
-                null,
-                new { durationMilliseconds = duration.TotalMilliseconds });
-        }
-    });
-var explicitBackupRestore = stateStore.BackupRestoreRequiresAcknowledgement;
-if (loadResult.UsedBackup || explicitBackupRestore)
-{
-    await adminControlStore.InvalidatePendingWorkAfterGameplayRestoreAsync(cancellation.Token);
-    // Invalidate old editing tokens before publishing recovered state. A failed
-    // checkpoint may retry this step, but must never retain a stale revision.
-    foreach (var key in games.Keys.Order(StringComparer.OrdinalIgnoreCase))
-    {
-        await adminControlStore.RecordMutationAsync(
-            "server", "backup-recovery.invalidate-revisions", key,
-            ["configuration", "universe", "players"],
-            "game.backup.recovery.started", new { reason = explicitBackupRestore ? "explicit-cli-restore" : "primary-unreadable" },
-            null, cancellation.Token);
-    }
-    if (loadResult.UsedBackup)
-        await saveCoordinator.FlushAsync(cancellation.Token);
-    else if (alienTradersAdded > 0 || disabledAlienActorsChanged > 0)
-        saveCoordinator.RequestSave();
-    await adminControlStore.RecordEventAsync(
-        "persistence.backup.recovered", null, 0,
-        new { gameCount = games.Count }, cancellation.Token);
-    if (explicitBackupRestore) stateStore.AcknowledgeBackupRestore();
-}
-else if (alienTradersAdded > 0 || disabledAlienActorsChanged > 0 ||
-    (loadResult.LoadedSnapshot &&
-     !await stateStore.UsesShardedStateAsync(cancellation.Token)))
-{
-    saveCoordinator.RequestSave();
-}
-
-var timedActionPump = PumpActorsAsync(
-    "timed-action",
-    games,
-    saveCoordinator,
-    game => game.AdvanceTimedActions(),
-    (game, exception) =>
-    {
-        runtimeMetrics.RecordActorFault();
-        Console.Error.WriteLine($"OpenTW timed action failed for game {game.Key}: {exception}");
-    },
-    cancellation.Token,
-    interval: TimeSpan.FromMilliseconds(25),
-    saveInterval: actorSaveInterval);
-var alienActorPump = autonomousActorsEnabled ? PumpActorsAsync(
-    "alien",
-    games,
-    saveCoordinator,
-    game => game.AdvanceAlienActors(),
-    (game, exception) =>
-    {
-        runtimeMetrics.RecordActorFault();
-        Console.Error.WriteLine($"OpenTW alien actor failed for game {game.Key}: {exception}");
-    },
-    cancellation.Token,
-    interval: TimeSpan.FromMilliseconds(25),
-    saveInterval: actorSaveInterval) : Task.CompletedTask;
-var alienReactionPump = autonomousActorsEnabled ? PumpActorsAsync(
-    "alien-reaction",
-    games,
-    saveCoordinator,
-    game => game.AdvanceAlienReactions(),
-    (game, exception) =>
-    {
-        runtimeMetrics.RecordActorFault();
-        Console.Error.WriteLine($"OpenTW alien reaction failed for game {game.Key}: {exception}");
-    },
-    cancellation.Token,
-    interval: TimeSpan.FromMilliseconds(25),
-    saveInterval: actorSaveInterval) : Task.CompletedTask;
-var federationActorPump = autonomousActorsEnabled ? PumpActorsAsync(
-    "federation",
-    games,
-    saveCoordinator,
-    game => game.AdvanceFederationActors(),
-    (game, exception) =>
-    {
-        runtimeMetrics.RecordActorFault();
-        Console.Error.WriteLine($"OpenTW federation actor failed for game {game.Key}: {exception}");
-    },
-    cancellation.Token,
-    saveInterval: actorSaveInterval) : Task.CompletedTask;
-var maintenanceActorPump = autonomousActorsEnabled ? PumpActorsAsync(
-    "maintenance",
-    games,
-    saveCoordinator,
-    game => saveCoordinator.TryAdvanceMaintenance(game, cancellation.Token),
-    (game, exception) =>
-    {
-        runtimeMetrics.RecordActorFault();
-        Console.Error.WriteLine($"OpenTW maintenance actor failed for game {game.Key}: {exception}");
-    },
-    cancellation.Token,
-    saveInterval: actorSaveInterval,
-    takesGameGate: true) : Task.CompletedTask;
-var sessionGate = new RuntimeSessionGate();
-var activeClients = new ActiveClientRegistry(
-    exception =>
-    {
-        runtimeMetrics.RecordClientFault();
-        Console.Error.WriteLine($"OpenTW client session failed: {exception}");
-    });
-var healthPump = healthPort is null
-    ? Task.CompletedTask
-    : OperationalHealthServer.Start(
-        healthPort.Value,
-        () => runtimeMetrics.Capture(activeClients.Count, maximumSessions, games),
-        cancellation.Token);
-var adminSessions = new AdminSessionRegistry(
-    (type, key, payload) => administrationEvents!.PublishSystemEventAsync(type, key, payload),
-    serverAdmissionAllowed: () => shutdown?.Status.Pending != true);
-shutdown = new ServerShutdownCoordinator(
-    adminSessions.BroadcastServerNoticeAsync, cancellation.Cancel,
-    (int)ParseClientMapLong(args, "shutdown-delay-seconds", "OPENTW_SHUTDOWN_DELAY_SECONDS", 60, 0, 300));
-var shutdownPump = shutdown.RunAsync(cancellation.Token);
-var administration = new RuntimeGameAdministration(
-    games,
-    saveCoordinator,
-    adminSessions,
-    adminControlStore,
-    dailyLogLineLimit: dailyLogLineLimit);
-administrationEvents = administration;
-await administration.RecoverPendingAdministrationAsync(cancellation.Token);
-await using var adminOperations = new AdminOperationService(
-    adminControlStore,
-    administration,
-    adminSessions,
-    saveCoordinator);
-var adminIdentities = adminPort is null ? null : AdminIdentityStore.Load(statePath, adminUser, adminPassword);
-var adminPump = adminPort is null
-    ? Task.CompletedTask
-    : AdminWebServer.Start(
-        adminPort.Value,
-        administration,
-        adminControlStore,
-        adminSessions,
-        adminOperations,
-        adminToken,
-        adminUser,
-        adminPassword,
-        adminCertificatePath,
-        adminCertificatePassword,
-        adminPrivateKeyPath,
-        cancellation.Token,
-        adminIdentities,
-        shutdown,
-        adminBindAddress);
-var clientMapPump = clientMapService is null || clientMapPort is null
-    ? Task.CompletedTask
-    : ClientMapDataServer.Start(
-        clientMapPort.Value,
-        clientMapService,
-        loopbackOnly: true,
-        cancellation.Token);
-
-var listener = new TcpListener(IPAddress.Any, port);
-listener.Start();
-
-Console.WriteLine($"OpenTW server listening on 0.0.0.0:{port}");
-Console.WriteLine(
-    loadResult.LoadedSnapshot
-        ? $"State loaded from {(loadResult.UsedBackup ? stateStore.BackupPath : stateStore.StatePath)}"
-        : $"No prior state found; using a new demo game at {stateStore.StatePath}");
-Console.WriteLine($"Server-controlled alien traders initialized: {alienTradersAdded} added.");
-Console.WriteLine($"Maximum simultaneous sessions: {maximumSessions:N0}");
-Console.WriteLine($"Daily log line limit: {dailyLogLineLimit:N0}");
-Console.WriteLine("Connect with: nc localhost " + port);
-Console.WriteLine("Press Ctrl+C to stop.");
-
-try
-{
-    while (!cancellation.IsCancellationRequested)
-    {
-        var client = await listener.AcceptTcpClientAsync(cancellation.Token);
-        if (shutdown!.Status.Pending)
-        {
-            await RejectClientForMaintenanceAsync(client, cancellation.Token,
-                "\r\nThe server is shutting down. Please reconnect later.\r\n");
-            continue;
-        }
-        if (!sessionGate.TryEnterSession(out var sessionLease) || sessionLease is null)
-        {
-            await RejectClientForMaintenanceAsync(client, cancellation.Token);
-            continue;
-        }
-
-        if (activeClients.Count >= maximumSessions)
-        {
-            sessionLease.Dispose();
-            runtimeMetrics.RecordRejectedSession();
-            await RejectClientAtCapacityAsync(client, cancellation.Token);
-            continue;
-        }
-
-        runtimeMetrics.RecordAcceptedSession();
-        activeClients.Start(async () =>
-        {
-            using (sessionLease)
+            runtimeMetrics.RecordSaveFailure();
+            Console.Error.WriteLine($"OpenTW state save failed: {exception.Message}");
+            if (administrationEvents is not null)
             {
-                await HandleClientAsync(
-                    client,
-                    games,
-                    saveCoordinator,
-                    adminSessions,
-                    inactivityWarningDelay,
-                    runtimeMetrics,
-                    clientMapService,
-                    () => adminIdentities?.Settings.ServerName ?? "OpenTW",
-                    () => adminIdentities?.Settings.PublicOnlineNamesVisible ?? true,
-                    maximumSessions,
-                    cancellation.Token);
+                _ = administrationEvents.PublishSystemEventAsync(
+                    "persistence.failed",
+                    null,
+                    new { error = exception.Message });
+            }
+        },
+        onSaveCompleted: duration =>
+        {
+            runtimeMetrics.RecordSave(duration);
+            if (administrationEvents is not null)
+            {
+                _ = administrationEvents.PublishSystemEventAsync(
+                    "persistence.completed",
+                    null,
+                    new { durationMilliseconds = duration.TotalMilliseconds });
             }
         });
-    }
-}
-catch (OperationCanceledException)
-{
-    // Normal shutdown path.
-}
-finally
-{
-    cancellation.Cancel();
-    listener.Stop();
-    await shutdownPump;
-    await timedActionPump;
-    await alienActorPump;
-    await alienReactionPump;
-    await federationActorPump;
-    await maintenanceActorPump;
-    if (activeClients.Count > 0)
+    var explicitBackupRestore = stateStore.BackupRestoreRequiresAcknowledgement;
+    if (loadResult.UsedBackup || explicitBackupRestore)
     {
-        Console.WriteLine($"Waiting for {activeClients.Count:N0} active client session(s) to stop.");
+        await adminControlStore.InvalidatePendingWorkAfterGameplayRestoreAsync(cancellation.Token);
+        // Invalidate old editing tokens before publishing recovered state. A failed
+        // checkpoint may retry this step, but must never retain a stale revision.
+        foreach (var key in games.Keys.Order(StringComparer.OrdinalIgnoreCase))
+        {
+            await adminControlStore.RecordMutationAsync(
+                "server", "backup-recovery.invalidate-revisions", key,
+                ["configuration", "universe", "players"],
+                "game.backup.recovery.started", new { reason = explicitBackupRestore ? "explicit-cli-restore" : "primary-unreadable" },
+                null, cancellation.Token);
+        }
+        if (loadResult.UsedBackup)
+            await saveCoordinator.FlushAsync(cancellation.Token);
+        else if (alienTradersAdded > 0 || disabledAlienActorsChanged > 0)
+            saveCoordinator.RequestSave();
+        await adminControlStore.RecordEventAsync(
+            "persistence.backup.recovered", null, 0,
+            new { gameCount = games.Count }, cancellation.Token);
+        if (explicitBackupRestore) stateStore.AcknowledgeBackupRestore();
+    }
+    else if (alienTradersAdded > 0 || disabledAlienActorsChanged > 0 ||
+        (loadResult.LoadedSnapshot &&
+         !await stateStore.UsesShardedStateAsync(cancellation.Token)))
+    {
+        saveCoordinator.RequestSave();
     }
 
-    await activeClients.DrainAsync();
-    await healthPump;
+    var timedActionPump = PumpActorsAsync(
+        "timed-action",
+        games,
+        saveCoordinator,
+        game => game.AdvanceTimedActions(),
+        (game, exception) =>
+        {
+            runtimeMetrics.RecordActorFault();
+            Console.Error.WriteLine($"OpenTW timed action failed for game {game.Key}: {exception}");
+        },
+        cancellation.Token,
+        interval: TimeSpan.FromMilliseconds(25),
+        saveInterval: actorSaveInterval);
+    var alienActorPump = autonomousActorsEnabled ? PumpActorsAsync(
+        "alien",
+        games,
+        saveCoordinator,
+        game => game.AdvanceAlienActors(),
+        (game, exception) =>
+        {
+            runtimeMetrics.RecordActorFault();
+            Console.Error.WriteLine($"OpenTW alien actor failed for game {game.Key}: {exception}");
+        },
+        cancellation.Token,
+        interval: TimeSpan.FromMilliseconds(25),
+        saveInterval: actorSaveInterval) : Task.CompletedTask;
+    var alienReactionPump = autonomousActorsEnabled ? PumpActorsAsync(
+        "alien-reaction",
+        games,
+        saveCoordinator,
+        game => game.AdvanceAlienReactions(),
+        (game, exception) =>
+        {
+            runtimeMetrics.RecordActorFault();
+            Console.Error.WriteLine($"OpenTW alien reaction failed for game {game.Key}: {exception}");
+        },
+        cancellation.Token,
+        interval: TimeSpan.FromMilliseconds(25),
+        saveInterval: actorSaveInterval) : Task.CompletedTask;
+    var federationActorPump = autonomousActorsEnabled ? PumpActorsAsync(
+        "federation",
+        games,
+        saveCoordinator,
+        game => game.AdvanceFederationActors(),
+        (game, exception) =>
+        {
+            runtimeMetrics.RecordActorFault();
+            Console.Error.WriteLine($"OpenTW federation actor failed for game {game.Key}: {exception}");
+        },
+        cancellation.Token,
+        saveInterval: actorSaveInterval) : Task.CompletedTask;
+    var maintenanceActorPump = autonomousActorsEnabled ? PumpActorsAsync(
+        "maintenance",
+        games,
+        saveCoordinator,
+        game => saveCoordinator.TryAdvanceMaintenance(game, cancellation.Token),
+        (game, exception) =>
+        {
+            runtimeMetrics.RecordActorFault();
+            Console.Error.WriteLine($"OpenTW maintenance actor failed for game {game.Key}: {exception}");
+        },
+        cancellation.Token,
+        saveInterval: actorSaveInterval,
+        takesGameGate: true) : Task.CompletedTask;
+    var sessionGate = new RuntimeSessionGate();
+    var activeClients = new ActiveClientRegistry(
+        exception =>
+        {
+            runtimeMetrics.RecordClientFault();
+            Console.Error.WriteLine($"OpenTW client session failed: {exception}");
+        });
+    var healthPump = healthPort is null
+        ? Task.CompletedTask
+        : OperationalHealthServer.Start(
+            healthPort.Value,
+            () => runtimeMetrics.Capture(activeClients.Count, maximumSessions, games),
+            cancellation.Token);
+    var adminSessions = new AdminSessionRegistry(
+        (type, key, payload) => administrationEvents!.PublishSystemEventAsync(type, key, payload),
+        serverAdmissionAllowed: () => shutdown?.Status.Pending != true);
+    shutdown = new ServerShutdownCoordinator(
+        adminSessions.BroadcastServerNoticeAsync, cancellation.Cancel,
+        (int)ParseClientMapLong(args, "shutdown-delay-seconds", "OPENTW_SHUTDOWN_DELAY_SECONDS", 60, 0, 300));
+    var shutdownPump = shutdown.RunAsync(cancellation.Token);
+    var administration = new RuntimeGameAdministration(
+        games,
+        saveCoordinator,
+        adminSessions,
+        adminControlStore,
+        dailyLogLineLimit: dailyLogLineLimit);
+    administrationEvents = administration;
+    await administration.RecoverPendingAdministrationAsync(cancellation.Token);
+    await using var adminOperations = new AdminOperationService(
+        adminControlStore,
+        administration,
+        adminSessions,
+        saveCoordinator);
+    var adminIdentities = adminPort is null ? null : AdminIdentityStore.Load(statePath, adminUser, adminPassword);
+    var adminPump = adminPort is null
+        ? Task.CompletedTask
+        : AdminWebServer.Start(
+            adminPort.Value,
+            administration,
+            adminControlStore,
+            adminSessions,
+            adminOperations,
+            adminToken,
+            adminUser,
+            adminPassword,
+            adminCertificatePath,
+            adminCertificatePassword,
+            adminPrivateKeyPath,
+            cancellation.Token,
+            adminIdentities,
+            shutdown,
+            adminBindAddress);
+    var clientMapPump = clientMapService is null || clientMapPort is null
+        ? Task.CompletedTask
+        : ClientMapDataServer.Start(
+            clientMapPort.Value,
+            clientMapService,
+            loopbackOnly: true,
+            cancellation.Token);
+
+    var listener = new TcpListener(IPAddress.Any, port);
+    listener.Start();
+
+    Console.WriteLine($"OpenTW server listening on 0.0.0.0:{port}");
+    Console.WriteLine(
+        loadResult.LoadedSnapshot
+            ? $"State loaded from {(loadResult.UsedBackup ? stateStore.BackupPath : stateStore.StatePath)}"
+            : $"No prior state found; using a new demo game at {stateStore.StatePath}");
+    Console.WriteLine($"Server-controlled alien traders initialized: {alienTradersAdded} added.");
+    Console.WriteLine($"Maximum simultaneous sessions: {maximumSessions:N0}");
+    Console.WriteLine($"Daily log line limit: {dailyLogLineLimit:N0}");
+    Console.WriteLine("Connect with: nc localhost " + port);
+    Console.WriteLine("Press Ctrl+C to stop.");
+
     try
     {
-        await adminPump;
+        while (!cancellation.IsCancellationRequested)
+        {
+            var client = await listener.AcceptTcpClientAsync(cancellation.Token);
+            if (shutdown!.Status.Pending)
+            {
+                await RejectClientForMaintenanceAsync(client, cancellation.Token,
+                    "\r\nThe server is shutting down. Please reconnect later.\r\n");
+                continue;
+            }
+            if (!sessionGate.TryEnterSession(out var sessionLease) || sessionLease is null)
+            {
+                await RejectClientForMaintenanceAsync(client, cancellation.Token);
+                continue;
+            }
+
+            if (activeClients.Count >= maximumSessions)
+            {
+                sessionLease.Dispose();
+                runtimeMetrics.RecordRejectedSession();
+                await RejectClientAtCapacityAsync(client, cancellation.Token);
+                continue;
+            }
+
+            runtimeMetrics.RecordAcceptedSession();
+            activeClients.Start(async () =>
+            {
+                using (sessionLease)
+                {
+                    await HandleClientAsync(
+                        client,
+                        games,
+                        saveCoordinator,
+                        adminSessions,
+                        inactivityWarningDelay,
+                        runtimeMetrics,
+                        clientMapService,
+                        () => adminIdentities?.Settings.ServerName ?? "OpenTW",
+                        () => adminIdentities?.Settings.PublicOnlineNamesVisible ?? true,
+                        maximumSessions,
+                        cancellation.Token);
+                }
+            });
+        }
     }
-    catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+    catch (OperationCanceledException)
     {
-        // The shutdown signal may arrive while ASP.NET is still starting.
+        // Normal shutdown path.
     }
-    await clientMapPump;
-    clientMapService?.Dispose();
-    Console.WriteLine("All client sessions stopped.");
+    finally
+    {
+        cancellation.Cancel();
+        listener.Stop();
+        await shutdownPump;
+        await timedActionPump;
+        await alienActorPump;
+        await alienReactionPump;
+        await federationActorPump;
+        await maintenanceActorPump;
+        if (activeClients.Count > 0)
+        {
+            Console.WriteLine($"Waiting for {activeClients.Count:N0} active client session(s) to stop.");
+        }
+
+        await activeClients.DrainAsync();
+        await healthPump;
+        try
+        {
+            await adminPump;
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            // The shutdown signal may arrive while ASP.NET is still starting.
+        }
+        await clientMapPump;
+        clientMapService?.Dispose();
+        Console.WriteLine("All client sessions stopped.");
+    }
 }
 
 static async Task RejectClientForMaintenanceAsync(
