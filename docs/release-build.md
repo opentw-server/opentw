@@ -16,7 +16,10 @@ tag matching `VERSION`, then update `.github/release-tag` and the release notes
 in `.github/native-release-notes.md` on `main`. The release workflow builds from
 the existing tag and publishes a new release with SHA-256 checksums. It does not
 rewrite tags or overwrite existing releases. The Windows workflow builds and
-tests the MSI packages and attaches them to its run as artifacts.
+tests the MSI packages and attaches them to its run as artifacts. After a
+successful run, update `.github/release-windows-run` on `main` with the run ID
+to attach its MSIs and checksums to the release named in `.github/release-tag`.
+The Windows filenames identify the Windows build's source commit independently.
 
 See [Operations](operations.md) for configuration and state recovery. This
 source set includes the runtime ANSI artwork, palettes and game help.
