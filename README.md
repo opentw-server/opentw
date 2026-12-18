@@ -19,4 +19,4 @@ Goals of the project:
 
 Games are now open at games.opentw.org:2002 for players to try it out.
 
-Contributors Welcome!  Contact repo owner for information.
+Good luck, and godspeed!
