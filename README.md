@@ -19,4 +19,6 @@ Goals of the project:
 
 Games are now open at games.opentw.org:2002 for players to try it out.
 
+The current release is available here:  https://github.com/opentw-server/opentw/releases/tag/v1.0.0
+
 Good luck, and godspeed!
